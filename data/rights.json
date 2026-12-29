@@ -295,6 +295,20 @@
    }
   ]
  },
+ "a-little-english-gallery": {
+  "free": true,
+  "people": [
+   {
+    "died": 1920,
+    "free": true,
+    "name": "Louise Imogen Guiney",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "a-little-princess": {
   "free": true,
   "people": [
@@ -488,6 +502,20 @@
      "cover painting"
     ],
     "wikidata": "Q2470305"
+   }
+  ]
+ },
+ "a-system-of-logic-ratiocinative-and-inductive": {
+  "free": true,
+  "people": [
+   {
+    "died": 1873,
+    "free": true,
+    "name": "John Stuart Mill",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -1456,6 +1484,20 @@
      "cover painting"
     ],
     "wikidata": "Q211356"
+   }
+  ]
+ },
+ "arsene-lupin-intervenes": {
+  "free": true,
+  "people": [
+   {
+    "died": 1941,
+    "free": true,
+    "name": "Maurice Leblanc",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -2533,6 +2575,29 @@
     "name": "John Stuart Thomson",
     "roles": [
      "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "ciceros-tusculan-disputations": {
+  "free": true,
+  "people": [
+   {
+    "died": -43,
+    "free": true,
+    "name": "Marcus Tullius Cicero",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1891,
+    "free": true,
+    "name": "Yonge",
+    "roles": [
+     "translator"
     ],
     "why": "Project Gutenberg's catalogue"
    }
@@ -3953,6 +4018,20 @@
     "name": "R. H. Robert Harvey Monro Elwes",
     "roles": [
      "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "etiquette": {
+  "free": true,
+  "people": [
+   {
+    "died": 1960,
+    "free": true,
+    "name": "Emily Post",
+    "roles": [
+     "author"
     ],
     "why": "Project Gutenberg's catalogue"
    }
@@ -5400,6 +5479,20 @@
    }
   ]
  },
+ "history-of-lace": {
+  "free": true,
+  "people": [
+   {
+    "died": 1878,
+    "free": true,
+    "name": "Bury Palliser",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "history-of-phoenicia": {
   "free": true,
   "people": [
@@ -5562,6 +5655,29 @@
    }
   ]
  },
+ "human-all-too-human": {
+  "free": true,
+  "people": [
+   {
+    "died": 1900,
+    "free": true,
+    "name": "Friedrich Wilhelm Nietzsche",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1949,
+    "free": true,
+    "name": "Alexander Harvey",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "human-nature-and-conduct-an-introduction-to-social-psychology": {
   "free": true,
   "people": [
@@ -5569,6 +5685,29 @@
     "died": 1952,
     "free": true,
     "name": "John Dewey",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "hymns-for-christian-devotion": {
+  "free": true,
+  "people": [
+   {
+    "died": 1887,
+    "free": true,
+    "name": "John G. Adams",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1880,
+    "free": true,
+    "name": "E. H. Chapin",
     "roles": [
      "author"
     ],
@@ -6390,6 +6529,20 @@
     "died": 1932,
     "free": true,
     "name": "Edgar Wallace",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "keats-poems-published-in-1820": {
+  "free": true,
+  "people": [
+   {
+    "died": 1821,
+    "free": true,
+    "name": "John Keats",
     "roles": [
      "author"
     ],
@@ -7546,6 +7699,20 @@
    }
   ]
  },
+ "men-and-women": {
+  "free": true,
+  "people": [
+   {
+    "died": 1889,
+    "free": true,
+    "name": "Robert Browning",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "meno": {
   "free": true,
   "people": [
@@ -8535,6 +8702,20 @@
    }
   ]
  },
+ "novum-organum": {
+  "free": true,
+  "people": [
+   {
+    "died": 1626,
+    "free": true,
+    "name": "Francis Bacon",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "o-henry-short-fiction": {
   "free": true,
   "people": [
@@ -8716,6 +8897,20 @@
      "cover painting"
     ],
     "wikidata": "Q369776"
+   }
+  ]
+ },
+ "off-on-a-comet-a-journey-through-planetary-space": {
+  "free": true,
+  "people": [
+   {
+    "died": 1905,
+    "free": true,
+    "name": "Jules Verne",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -9374,6 +9569,29 @@
    }
   ]
  },
+ "pharmacographia": {
+  "free": true,
+  "people": [
+   {
+    "died": 1894,
+    "free": true,
+    "name": "Friedrich A. Flückiger",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1875,
+    "free": true,
+    "name": "Daniel Hanbury",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "philoctetes": {
   "free": true,
   "people": [
@@ -9495,6 +9713,29 @@
      "cover painting"
     ],
     "wikidata": "Q1395469"
+   }
+  ]
+ },
+ "plays-of-sophocles-oedipus-the-king": {
+  "free": true,
+  "people": [
+   {
+    "died": -406,
+    "free": true,
+    "name": "Sophocles",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1919,
+    "free": true,
+    "name": "Francis Storr",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -10570,6 +10811,20 @@
    }
   ]
  },
+ "shadows-in-the-moonlight": {
+  "free": true,
+  "people": [
+   {
+    "died": 1936,
+    "free": true,
+    "name": "Robert E. Howard",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "shakespeares-family": {
   "free": true,
   "people": [
@@ -11312,6 +11567,20 @@
    }
   ]
  },
+ "tales-of-terror": {
+  "free": true,
+  "people": [
+   {
+    "died": 1934,
+    "free": true,
+    "name": "Dick Donovan",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "tales-of-terror-and-mystery": {
   "free": true,
   "people": [
@@ -11573,6 +11842,20 @@
    }
   ]
  },
+ "the-adventures-of-heine": {
+  "free": true,
+  "people": [
+   {
+    "died": 1932,
+    "free": true,
+    "name": "Edgar Wallace",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-adventures-of-huckleberry-finn": {
   "free": true,
   "people": [
@@ -11818,6 +12101,20 @@
    }
   ]
  },
+ "the-air-pirate": {
+  "free": true,
+  "people": [
+   {
+    "died": 1923,
+    "free": true,
+    "name": "Guy Thorne",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-alchemist": {
   "free": true,
   "people": [
@@ -11951,6 +12248,20 @@
     "name": "James Legge",
     "roles": [
      "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "the-anatomy-of-melancholy": {
+  "free": true,
+  "people": [
+   {
+    "died": 1640,
+    "free": true,
+    "name": "Robert Burton",
+    "roles": [
+     "author"
     ],
     "why": "Project Gutenberg's catalogue"
    }
@@ -12279,6 +12590,29 @@
    }
   ]
  },
+ "the-babur-nama-in-english-memoirs-of-babur": {
+  "free": true,
+  "people": [
+   {
+    "died": 1530,
+    "free": true,
+    "name": "Babur",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1929,
+    "free": true,
+    "name": "Annette Susannah Beveridge",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-ballad-of-the-white-horse": {
   "free": true,
   "people": [
@@ -12500,6 +12834,20 @@
      "cover painting"
     ],
     "wikidata": "Q6794620"
+   }
+  ]
+ },
+ "the-blue-fairy-book": {
+  "free": true,
+  "people": [
+   {
+    "died": 1912,
+    "free": true,
+    "name": "Andrew Lang",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -13428,6 +13776,29 @@
     "name": "Edgar Wallace",
     "roles": [
      "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "the-critique-of-practical-reason": {
+  "free": true,
+  "people": [
+   {
+    "died": 1804,
+    "free": true,
+    "name": "Immanuel Kant",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1913,
+    "free": true,
+    "name": "Thomas Kingsmill Abbott",
+    "roles": [
+     "translator"
     ],
     "why": "Project Gutenberg's catalogue"
    }
@@ -14555,6 +14926,20 @@
    }
   ]
  },
+ "the-ghost-dance-religion-and-the-sioux-outbreak-of-1890": {
+  "free": true,
+  "people": [
+   {
+    "died": 1921,
+    "free": true,
+    "name": "James Mooney",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-gilded-age": {
   "free": true,
   "people": [
@@ -15227,6 +15612,20 @@
    }
   ]
  },
+ "the-hunniwell-boys-and-the-platinum-mystery": {
+  "free": true,
+  "people": [
+   {
+    "died": 1950,
+    "free": true,
+    "name": "L. P. Wyman",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-iliad": {
   "free": true,
   "people": [
@@ -15288,6 +15687,20 @@
     "name": "George Chapman",
     "roles": [
      "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "the-illustrated-key-to-the-tarot": {
+  "free": true,
+  "people": [
+   {
+    "died": 1942,
+    "free": true,
+    "name": "Arthur Edward Waite",
+    "roles": [
+     "author"
     ],
     "why": "Project Gutenberg's catalogue"
    }
@@ -16039,6 +16452,20 @@
    }
   ]
  },
+ "the-life-eater": {
+  "free": true,
+  "people": [
+   {
+    "died": 1950,
+    "free": true,
+    "name": "Harold Ward",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-life-of-trust-being-a-narrative-of-the-lords-dealings-with-george-muller": {
   "free": true,
   "people": [
@@ -16326,6 +16753,20 @@
      "cover painting"
     ],
     "wikidata": "Q5582"
+   }
+  ]
+ },
+ "the-magic-of-jewels-and-charms": {
+  "free": true,
+  "people": [
+   {
+    "died": 1932,
+    "free": true,
+    "name": "George Frederick Kunz",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -16764,6 +17205,20 @@
    }
   ]
  },
+ "the-merry-adventures-of-robin-hood": {
+  "free": true,
+  "people": [
+   {
+    "died": 1911,
+    "free": true,
+    "name": "Howard Pyle",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-metamorphoses-of-ovid-books-i-vii": {
   "free": true,
   "people": [
@@ -16959,6 +17414,20 @@
      "cover painting"
     ],
     "wikidata": "Q983349"
+   }
+  ]
+ },
+ "the-mystery-of-angelina-frood": {
+  "free": true,
+  "people": [
+   {
+    "died": 1943,
+    "free": true,
+    "name": "R. Austin Freeman",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -17209,6 +17678,20 @@
     "name": "Jean Paul Richter",
     "roles": [
      "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "the-nowadays-girls-in-the-adirondacks": {
+  "free": true,
+  "people": [
+   {
+    "died": 1961,
+    "free": true,
+    "name": "Gertrude Hall Brownell",
+    "roles": [
+     "author"
     ],
     "why": "Project Gutenberg's catalogue"
    }
@@ -19780,6 +20263,20 @@
    }
   ]
  },
+ "the-trail-of-the-serpent": {
+  "free": true,
+  "people": [
+   {
+    "died": 1915,
+    "free": true,
+    "name": "M. E. Braddon",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-treasure-of-pearls": {
   "free": true,
   "people": [
@@ -19860,6 +20357,20 @@
      "cover painting"
     ],
     "wikidata": "Q1699185"
+   }
+  ]
+ },
+ "the-two-magics": {
+  "free": true,
+  "people": [
+   {
+    "died": 1916,
+    "free": true,
+    "name": "Henry James",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -20281,6 +20792,20 @@
      "cover painting"
     ],
     "wikidata": "Q525713"
+   }
+  ]
+ },
+ "the-wendigo": {
+  "free": true,
+  "people": [
+   {
+    "died": 1951,
+    "free": true,
+    "name": "Algernon Blackwood",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -20752,6 +21277,20 @@
    }
   ]
  },
+ "they-return-at-evening": {
+  "free": true,
+  "people": [
+   {
+    "died": 1964,
+    "free": true,
+    "name": "Herbert Russell Wakefield",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "things-near-far": {
   "free": true,
   "people": [
@@ -20828,6 +21367,29 @@
     "died": 1879,
     "free": true,
     "name": "George Long",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "thoughts-on-art-and-life": {
+  "free": true,
+  "people": [
+   {
+    "died": 1519,
+    "free": true,
+    "name": "Leonardo",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1945,
+    "free": true,
+    "name": "Maurice Baring",
     "roles": [
      "translator"
     ],
