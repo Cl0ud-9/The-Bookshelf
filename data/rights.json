@@ -41,6 +41,20 @@
    }
   ]
  },
+ "a-case-in-camera": {
+  "free": true,
+  "people": [
+   {
+    "died": 1961,
+    "free": true,
+    "name": "Oliver Onions",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "a-childs-garden-of-verses": {
   "free": true,
   "people": [
@@ -476,6 +490,20 @@
     "name": "George Long",
     "roles": [
      "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "a-silent-witness": {
+  "free": true,
+  "people": [
+   {
+    "died": 1943,
+    "free": true,
+    "name": "R. Austin Freeman",
+    "roles": [
+     "author"
     ],
     "why": "Project Gutenberg's catalogue"
    }
@@ -1395,6 +1423,20 @@
    }
   ]
  },
+ "apologia-pro-vita-sua": {
+  "free": true,
+  "people": [
+   {
+    "died": 1890,
+    "free": true,
+    "name": "John Henry Newman",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "apology": {
   "free": true,
   "people": [
@@ -2235,6 +2277,20 @@
      "notes"
     ],
     "why": "a volunteer, whose work is given to the public domain"
+   }
+  ]
+ },
+ "bushido-the-soul-of-japan": {
+  "free": true,
+  "people": [
+   {
+    "died": 1933,
+    "free": true,
+    "name": "Inazo Nitobe",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -3152,6 +3208,38 @@
    }
   ]
  },
+ "de-re-metallica-translated-from-the-first-latin-edition-of-1556": {
+  "free": true,
+  "people": [
+   {
+    "died": 1555,
+    "free": true,
+    "name": "Georg Agricola",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1964,
+    "free": true,
+    "name": "Herbert Hoover",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1944,
+    "free": true,
+    "name": "Lou Henry Hoover",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "death-comes-for-the-archbishop": {
   "free": true,
   "people": [
@@ -3173,6 +3261,20 @@
      "cover painting"
     ],
     "wikidata": "Q553259"
+   }
+  ]
+ },
+ "demian": {
+  "free": true,
+  "people": [
+   {
+    "died": 1962,
+    "free": true,
+    "name": "Hermann Hesse",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -5176,6 +5278,20 @@
    }
   ]
  },
+ "heimskringla": {
+  "free": true,
+  "people": [
+   {
+    "died": 1241,
+    "free": true,
+    "name": "Snorri Sturluson",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "helen-vardons-confession": {
   "free": true,
   "people": [
@@ -5183,6 +5299,20 @@
     "died": 1943,
     "free": true,
     "name": "R. Austin Freeman",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "henrietta-temple": {
+  "free": true,
+  "people": [
+   {
+    "died": 1881,
+    "free": true,
+    "name": "Benjamin Disraeli",
     "roles": [
      "author"
     ],
@@ -7533,6 +7663,20 @@
    }
   ]
  },
+ "maugis-ye-sorcerer": {
+  "free": true,
+  "people": [
+   {
+    "died": 1913,
+    "free": true,
+    "name": "Gilhooley",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "mcguffeys-second-eclectic-reader": {
   "free": true,
   "people": [
@@ -7595,6 +7739,29 @@
      "cover painting"
     ],
     "wikidata": "Q159606"
+   }
+  ]
+ },
+ "medea-of-euripides": {
+  "free": true,
+  "people": [
+   {
+    "died": -406,
+    "free": true,
+    "name": "Euripides",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1957,
+    "free": true,
+    "name": "Gilbert Murray",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -7678,6 +7845,20 @@
     "died": 1794,
     "free": true,
     "name": "Edward Gibbon",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "memoirs-of-napoleon-bonaparte": {
+  "free": true,
+  "people": [
+   {
+    "died": 1834,
+    "free": true,
+    "name": "Bourrienne",
     "roles": [
      "author"
     ],
@@ -9093,6 +9274,20 @@
    }
   ]
  },
+ "only-a-clod": {
+  "free": true,
+  "people": [
+   {
+    "died": 1915,
+    "free": true,
+    "name": "M. E. Braddon",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "only-a-girls-love": {
   "free": true,
   "people": [
@@ -9760,6 +9955,20 @@
     "died": 1796,
     "free": true,
     "name": "Robert Burns",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "poems-with-the-ballad-of-reading-gaol": {
+  "free": true,
+  "people": [
+   {
+    "died": 1900,
+    "free": true,
+    "name": "Oscar Wilde",
     "roles": [
      "author"
     ],
@@ -10732,6 +10941,20 @@
    }
   ]
  },
+ "self-help": {
+  "free": true,
+  "people": [
+   {
+    "died": 1904,
+    "free": true,
+    "name": "Samuel Smiles",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "seneca-dialogues": {
   "free": true,
   "people": [
@@ -10797,6 +11020,20 @@
    }
   ]
  },
+ "sergeant-dick-of-the-royal-mounted-police": {
+  "free": true,
+  "people": [
+   {
+    "died": 1956,
+    "free": true,
+    "name": "John G. Rowe",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "sextus-empiricus-and-greek-scepticism": {
   "free": true,
   "people": [
@@ -10812,6 +11049,20 @@
   ]
  },
  "shadows-in-the-moonlight": {
+  "free": true,
+  "people": [
+   {
+    "died": 1936,
+    "free": true,
+    "name": "Robert E. Howard",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "shadows-in-zamboula": {
   "free": true,
   "people": [
    {
@@ -11202,6 +11453,20 @@
     "died": 1882,
     "free": true,
     "name": "Ralph Waldo Emerson",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "society-as-i-have-found-it": {
+  "free": true,
+  "people": [
+   {
+    "died": 1895,
+    "free": true,
+    "name": "Ward McAllister",
     "roles": [
      "author"
     ],
@@ -11821,6 +12086,20 @@
     "died": 1910,
     "free": true,
     "name": "Mark Twain",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "the-advancement-of-learning": {
+  "free": true,
+  "people": [
+   {
+    "died": 1626,
+    "free": true,
+    "name": "Francis Bacon",
     "roles": [
      "author"
     ],
@@ -13644,6 +13923,20 @@
    }
   ]
  },
+ "the-corsair": {
+  "free": true,
+  "people": [
+   {
+    "died": 1870,
+    "free": true,
+    "name": "William Brough",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-count-of-monte-cristo": {
   "free": true,
   "people": [
@@ -14807,6 +15100,20 @@
    }
   ]
  },
+ "the-frontier-in-american-history": {
+  "free": true,
+  "people": [
+   {
+    "died": 1932,
+    "free": true,
+    "name": "Frederick Jackson Turner",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-gambler": {
   "free": true,
   "people": [
@@ -14940,6 +15247,20 @@
    }
   ]
  },
+ "the-ghost-of-charlotte-cray-and-other-stories": {
+  "free": true,
+  "people": [
+   {
+    "died": 1899,
+    "free": true,
+    "name": "Florence Marryat",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-gilded-age": {
   "free": true,
   "people": [
@@ -14956,6 +15277,20 @@
     "died": 1900,
     "free": true,
     "name": "Charles Dudley Warner",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "the-girl-from-scotland-yard": {
+  "free": true,
+  "people": [
+   {
+    "died": 1932,
+    "free": true,
+    "name": "Edgar Wallace",
     "roles": [
      "author"
     ],
@@ -16895,6 +17230,20 @@
    }
   ]
  },
+ "the-man-who-saved-new-york": {
+  "free": true,
+  "people": [
+   {
+    "died": 1957,
+    "free": true,
+    "name": "Ray Cummings",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-man-who-was-thursday": {
   "free": true,
   "people": [
@@ -18722,6 +19071,20 @@
    }
   ]
  },
+ "the-red-record": {
+  "free": true,
+  "people": [
+   {
+    "died": 1931,
+    "free": true,
+    "name": "Ida B. Wells-Barnett",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-red-seal": {
   "free": true,
   "people": [
@@ -19300,6 +19663,20 @@
    }
   ]
  },
+ "the-seventh-shot": {
+  "free": true,
+  "people": [
+   {
+    "died": 1960,
+    "free": true,
+    "name": "Herman Landon",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-shadow-over-innsmouth": {
   "free": true,
   "people": [
@@ -19376,6 +19753,20 @@
      "cover painting"
     ],
     "wikidata": "Q733002"
+   }
+  ]
+ },
+ "the-sign-of-the-seven-sins": {
+  "free": true,
+  "people": [
+   {
+    "died": 1927,
+    "free": true,
+    "name": "William Le Queux",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -19468,6 +19859,20 @@
      "introduction"
     ],
     "wikidata": "Q2158388"
+   }
+  ]
+ },
+ "the-sociable-ghost": {
+  "free": true,
+  "people": [
+   {
+    "died": 1915,
+    "free": true,
+    "name": "Olive Harper",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -22438,6 +22843,34 @@
     "died": 1862,
     "free": true,
     "name": "Henry David Thoreau",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "wanderfoot-the-dream-ship": {
+  "free": true,
+  "people": [
+   {
+    "died": 1936,
+    "free": true,
+    "name": "Cynthia Stockley",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "wanted": {
+  "free": true,
+  "people": [
+   {
+    "died": 1957,
+    "free": true,
+    "name": "Eugene Cunningham",
     "roles": [
      "author"
     ],
