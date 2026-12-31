@@ -41,6 +41,20 @@
    }
   ]
  },
+ "a-brief-account-of-the-destruction-of-the-indies": {
+  "free": true,
+  "people": [
+   {
+    "died": 1566,
+    "free": true,
+    "name": "Casas",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "a-case-in-camera": {
   "free": true,
   "people": [
@@ -495,6 +509,20 @@
    }
   ]
  },
+ "a-shropshire-lad": {
+  "free": true,
+  "people": [
+   {
+    "died": 1936,
+    "free": true,
+    "name": "A. E. Housman",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "a-silent-witness": {
   "free": true,
   "people": [
@@ -568,6 +596,20 @@
      "cover painting"
     ],
     "wikidata": "Q3092343"
+   }
+  ]
+ },
+ "a-tramp-abroad": {
+  "free": true,
+  "people": [
+   {
+    "died": 1910,
+    "free": true,
+    "name": "Mark Twain",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -915,6 +957,20 @@
    }
   ]
  },
+ "american-indian-stories": {
+  "free": true,
+  "people": [
+   {
+    "died": 1938,
+    "free": true,
+    "name": "Zitkala-Sa",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "amusements-in-mathematics": {
   "free": true,
   "people": [
@@ -1009,6 +1065,29 @@
    }
   ]
  },
+ "an-enemy-of-the-people": {
+  "free": true,
+  "people": [
+   {
+    "died": 1906,
+    "free": true,
+    "name": "Henrik Ibsen",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1945,
+    "free": true,
+    "name": "R. Farquharson Sharp",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "an-enquiry-concerning-human-understanding": {
   "free": true,
   "people": [
@@ -1030,6 +1109,20 @@
      "cover painting"
     ],
     "wikidata": "Q560792"
+   }
+  ]
+ },
+ "an-enquiry-concerning-the-principles-of-morals": {
+  "free": true,
+  "people": [
+   {
+    "died": 1776,
+    "free": true,
+    "name": "David Hume",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -1757,6 +1850,20 @@
    }
   ]
  },
+ "autobiography": {
+  "free": true,
+  "people": [
+   {
+    "died": 1873,
+    "free": true,
+    "name": "John Stuart Mill",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "autobiography-of-a-yogi": {
   "free": true,
   "people": [
@@ -1764,6 +1871,20 @@
     "died": 1952,
     "free": true,
     "name": "Paramahansa Yogananda",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "autobiography-of-andrew-carnegie": {
+  "free": true,
+  "people": [
+   {
+    "died": 1919,
+    "free": true,
+    "name": "Andrew Carnegie",
     "roles": [
      "author"
     ],
@@ -2191,6 +2312,20 @@
    }
   ]
  },
+ "bradfords-history-of-plimoth-plantation": {
+  "free": true,
+  "people": [
+   {
+    "died": 1657,
+    "free": true,
+    "name": "William Bradford",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "brigadier-gerard-stories": {
   "free": true,
   "people": [
@@ -2211,6 +2346,20 @@
      "cover painting"
     ],
     "wikidata": "Q724148"
+   }
+  ]
+ },
+ "brownings-shorter-poems": {
+  "free": true,
+  "people": [
+   {
+    "died": 1889,
+    "free": true,
+    "name": "Robert Browning",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -2820,6 +2969,20 @@
    }
   ]
  },
+ "contemporary-american-composers": {
+  "free": true,
+  "people": [
+   {
+    "died": 1956,
+    "free": true,
+    "name": "Rupert Hughes",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "contending-forces": {
   "free": true,
   "people": [
@@ -3139,6 +3302,20 @@
      "cover painting"
     ],
     "wikidata": "Q1917139"
+   }
+  ]
+ },
+ "darkwater-voices-from-within-the-veil": {
+  "free": true,
+  "people": [
+   {
+    "died": 1963,
+    "free": true,
+    "name": "W. E. B. Du Bois",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -3846,6 +4023,20 @@
      "cover painting"
     ],
     "wikidata": "Q160252"
+   }
+  ]
+ },
+ "electricity-for-boys": {
+  "free": true,
+  "people": [
+   {
+    "died": 1921,
+    "free": true,
+    "name": "James Slough Zerbe",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -4868,6 +5059,29 @@
    }
   ]
  },
+ "goethes-theory-of-colours": {
+  "free": true,
+  "people": [
+   {
+    "died": 1832,
+    "free": true,
+    "name": "Goethe",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1865,
+    "free": true,
+    "name": "Charles Lock Eastlake",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "gorgias": {
   "free": true,
   "people": [
@@ -4935,6 +5149,29 @@
     "died": 1940,
     "free": true,
     "name": "John Buchan",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "grimms-fairy-stories": {
+  "free": true,
+  "people": [
+   {
+    "died": 1863,
+    "free": true,
+    "name": "Jacob Grimm",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1859,
+    "free": true,
+    "name": "Wilhelm Grimm",
     "roles": [
      "author"
     ],
@@ -5637,6 +5874,20 @@
    }
   ]
  },
+ "history-of-the-inductive-sciences-from-the-earliest-to-the-present-time": {
+  "free": true,
+  "people": [
+   {
+    "died": 1866,
+    "free": true,
+    "name": "William Whewell",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "history-of-the-peloponnesian-war": {
   "free": true,
   "people": [
@@ -5937,6 +6188,20 @@
     "died": 1944,
     "free": true,
     "name": "William Allen White",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "in-praise-of-folly": {
+  "free": true,
+  "people": [
+   {
+    "died": 1536,
+    "free": true,
+    "name": "Desiderius Erasmus",
     "roles": [
      "author"
     ],
@@ -6824,6 +7089,43 @@
    }
   ]
  },
+ "kwaidan-stories-and-studies-of-strange-things": {
+  "free": true,
+  "people": [
+   {
+    "died": 1904,
+    "free": true,
+    "name": "Lafcadio Hearn",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "l-annaeus-seneca-on-benefits": {
+  "free": true,
+  "people": [
+   {
+    "died": 65,
+    "free": true,
+    "name": "Lucius Annaeus Seneca",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1918,
+    "free": true,
+    "name": "Aubrey Stewart",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "labrador-days-tales-of-the-sea-toilers": {
   "free": true,
   "people": [
@@ -6956,6 +7258,29 @@
     "died": 1934,
     "free": true,
     "name": "Fred Rothwell",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "laws": {
+  "free": true,
+  "people": [
+   {
+    "died": -348,
+    "free": true,
+    "name": "Plato",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1893,
+    "free": true,
+    "name": "Benjamin Jowett",
     "roles": [
      "translator"
     ],
@@ -7294,6 +7619,20 @@
      "cover painting"
     ],
     "wikidata": "Q159758"
+   }
+  ]
+ },
+ "louisa-may-alcott": {
+  "free": true,
+  "people": [
+   {
+    "died": 1888,
+    "free": true,
+    "name": "Louisa May Alcott",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -10398,6 +10737,20 @@
    }
   ]
  },
+ "random-reminiscences-of-men-and-events": {
+  "free": true,
+  "people": [
+   {
+    "died": 1937,
+    "free": true,
+    "name": "John D. Rockefeller",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "reconstruction-in-philosophy": {
   "free": true,
   "people": [
@@ -10896,6 +11249,29 @@
      "cover painting"
     ],
     "wikidata": "Q159606"
+   }
+  ]
+ },
+ "salome": {
+  "free": true,
+  "people": [
+   {
+    "died": 1900,
+    "free": true,
+    "name": "Oscar Wilde",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1945,
+    "free": true,
+    "name": "Alfred Bruce Douglas",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -11874,6 +12250,20 @@
    }
   ]
  },
+ "tancred": {
+  "free": true,
+  "people": [
+   {
+    "died": 1881,
+    "free": true,
+    "name": "Benjamin Disraeli",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "tanglewood-tales": {
   "free": true,
   "people": [
@@ -12590,6 +12980,20 @@
     "died": 1957,
     "free": true,
     "name": "Ralph Barton Perry",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "the-arabian-nights-entertainments": {
+  "free": true,
+  "people": [
+   {
+    "died": 1912,
+    "free": true,
+    "name": "Andrew Lang",
     "roles": [
      "author"
     ],
@@ -13397,6 +13801,20 @@
     "died": 1957,
     "free": true,
     "name": "Hildegard G. Frey",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "the-campaign-of-1776-around-new-york-and-brooklyn": {
+  "free": true,
+  "people": [
+   {
+    "died": 1923,
+    "free": true,
+    "name": "Henry Phelps Johnston",
     "roles": [
      "author"
     ],
@@ -14486,6 +14904,20 @@
    }
   ]
  },
+ "the-economic-aspect-of-geology": {
+  "free": true,
+  "people": [
+   {
+    "died": 1956,
+    "free": true,
+    "name": "C. K. Leith",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-economic-consequences-of-the-peace": {
   "free": true,
   "people": [
@@ -14556,6 +14988,29 @@
    }
   ]
  },
+ "the-ego-and-his-own": {
+  "free": true,
+  "people": [
+   {
+    "died": 1856,
+    "free": true,
+    "name": "Max Stirner",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1957,
+    "free": true,
+    "name": "Steven T. Byington",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-emperor-of-portugallia": {
   "free": true,
   "people": [
@@ -14621,6 +15076,20 @@
     "name": "Thomas Wentworth Higginson",
     "roles": [
      "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "the-epic-of-gilgamish": {
+  "free": true,
+  "people": [
+   {
+    "died": 1937,
+    "free": true,
+    "name": "Stephen Langdon",
+    "roles": [
+     "author"
     ],
     "why": "Project Gutenberg's catalogue"
    }
@@ -14818,6 +15287,20 @@
    }
   ]
  },
+ "the-exploring-expedition-to-the-rocky-mountains-oregon-and-california": {
+  "free": true,
+  "people": [
+   {
+    "died": 1890,
+    "free": true,
+    "name": "John Charles Frémont",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-extraordinary-adventures-of-arsene-lupin-gentleman-burglar": {
   "free": true,
   "people": [
@@ -14885,6 +15368,38 @@
   ]
  },
  "the-federalist-papers": {
+  "free": true,
+  "people": [
+   {
+    "died": 1804,
+    "free": true,
+    "name": "Alexander Hamilton",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1829,
+    "free": true,
+    "name": "John Jay",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1836,
+    "free": true,
+    "name": "James Madison",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "the-federalist-papers-2": {
   "free": true,
   "people": [
    {
@@ -15059,6 +15574,29 @@
      "cover painting"
     ],
     "wikidata": "Q956102"
+   }
+  ]
+ },
+ "the-foundations-of-science": {
+  "free": true,
+  "people": [
+   {
+    "died": 1912,
+    "free": true,
+    "name": "Henri Poincaré",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1922,
+    "free": true,
+    "name": "George Bruce Halsted",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -15623,6 +16161,20 @@
    }
   ]
  },
+ "the-haunted-bookshop": {
+  "free": true,
+  "people": [
+   {
+    "died": 1957,
+    "free": true,
+    "name": "Christopher Morley",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-haunting-hand": {
   "free": true,
   "people": [
@@ -15695,6 +16247,20 @@
      "cover painting"
     ],
     "wikidata": "Q3182782"
+   }
+  ]
+ },
+ "the-history-of-yiddish-literature-in-the-nineteenth-century": {
+  "free": true,
+  "people": [
+   {
+    "died": 1939,
+    "free": true,
+    "name": "Leo Wiener",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -15897,6 +16463,20 @@
      "cover painting"
     ],
     "wikidata": "Q1009816"
+   }
+  ]
+ },
+ "the-house-of-the-wolfings": {
+  "free": true,
+  "people": [
+   {
+    "died": 1896,
+    "free": true,
+    "name": "William Morris",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -17710,6 +18290,20 @@
    }
   ]
  },
+ "the-mysteries-of-london-v-4-4": {
+  "free": true,
+  "people": [
+   {
+    "died": 1879,
+    "free": true,
+    "name": "George W. M. Reynolds",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-mysteries-of-udolpho": {
   "free": true,
   "people": [
@@ -18146,6 +18740,20 @@
      "cover painting"
     ],
     "wikidata": "Q935186"
+   }
+  ]
+ },
+ "the-open-boat-and-other-stories": {
+  "free": true,
+  "people": [
+   {
+    "died": 1900,
+    "free": true,
+    "name": "Stephen Crane",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -19008,6 +19616,20 @@
      "cover painting"
     ],
     "wikidata": "Q159297"
+   }
+  ]
+ },
+ "the-rape-of-the-lock-and-other-poems": {
+  "free": true,
+  "people": [
+   {
+    "died": 1744,
+    "free": true,
+    "name": "Alexander Pope",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -19971,6 +20593,20 @@
    }
   ]
  },
+ "the-song-of-hiawatha": {
+  "free": true,
+  "people": [
+   {
+    "died": 1882,
+    "free": true,
+    "name": "Henry Wadsworth Longfellow",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-sorrows-of-young-werther": {
   "free": true,
   "people": [
@@ -20705,6 +21341,20 @@
    }
   ]
  },
+ "the-trimmed-lamp-and-other-stories-of-the-four-million": {
+  "free": true,
+  "people": [
+   {
+    "died": 1910,
+    "free": true,
+    "name": "O. Henry",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-trojan-women-of-euripides": {
   "free": true,
   "people": [
@@ -20977,6 +21627,20 @@
      "cover painting"
     ],
     "wikidata": "Q464300"
+   }
+  ]
+ },
+ "the-wandering-jew": {
+  "free": true,
+  "people": [
+   {
+    "died": 1857,
+    "free": true,
+    "name": "Eugène Sue",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -21266,6 +21930,29 @@
      "cover painting"
     ],
     "wikidata": "Q983349"
+   }
+  ]
+ },
+ "the-wife-and-other-stories": {
+  "free": true,
+  "people": [
+   {
+    "died": 1904,
+    "free": true,
+    "name": "Anton Pavlovich Chekhov",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1946,
+    "free": true,
+    "name": "Constance Garnett",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -21990,6 +22677,29 @@
     "name": "Edgar Rice Burroughs",
     "roles": [
      "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "timaeus": {
+  "free": true,
+  "people": [
+   {
+    "died": -348,
+    "free": true,
+    "name": "Plato",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1893,
+    "free": true,
+    "name": "Benjamin Jowett",
+    "roles": [
+     "translator"
     ],
     "why": "Project Gutenberg's catalogue"
    }
