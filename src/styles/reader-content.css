@@ -54,8 +54,10 @@ hr {
   background: radial-gradient(circle, currentColor 0 .09em, transparent .1em) center / .9em .5em repeat-x;
 }
 
-/* Links (a note's number, a cross-reference) in the page's accent, underlined softly */
-a { color: var(--bookshelf-accent, currentColor) !important; text-decoration-thickness: .06em; text-underline-offset: .18em;
+/* Links (a note's number, a cross-reference) in the page's accent, underlined softly. Only links: Project Gutenberg's
+   books mark places with an empty <a id="…"/>, which the browser reads as never closed, so whole pages sit inside one */
+a:not([href]) { color: inherit !important; text-decoration: none !important; }
+a:any-link { color: var(--bookshelf-accent, currentColor) !important; text-decoration-thickness: .06em; text-underline-offset: .18em;
   text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
 
 /* Scrolling down a book, each chapter ends with a small mark before the next begins. It hangs from the chapter itself:
@@ -68,3 +70,8 @@ a { color: var(--bookshelf-accent, currentColor) !important; text-decoration-thi
 /* Turning pages, a finger moving sideways is the reader's: left to the browser, a swipe to the right could leave the
    book (its swipe to go back) */
 :root:not(.bookshelf-scroll) { touch-action: pan-y pinch-zoom; }
+
+/* Touch screens (src/scripts/reader-notes.js): the reader chooses the words itself, so the phone's own selection, with
+   the menus that come with it, is off, and the choice is painted here */
+:root.bookshelf-pick, :root.bookshelf-pick * { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none; }
+::highlight(bookshelf-pick) { background-color: rgba(28, 160, 237, .34); }

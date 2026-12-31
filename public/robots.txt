@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://the-bookshelf.cl0ud-9.workers.dev/sitemap.xml

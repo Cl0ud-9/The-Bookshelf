@@ -1,19 +1,27 @@
 ---
 // A different line each day (the site script picks it by the date); without JavaScript, the first one shows
 import Icon from "./Icon.astro";
-import { BOOK, LIBRARY, QUOTES, bookUrl, readAt } from "../lib/library";
+import { BOOK, QUOTES, bookUrl, readAt } from "../lib/library";
 import { quoteText } from "../lib/text";
 
-const lines = LIBRARY.flatMap((b) => (QUOTES[b.slug] || []).map((q) => [b.slug, q] as const));
+// one book after another: every book's first line, then every book's second, so the days do not dwell on one book. (In the
+// order of their names, not the shelf's, which moves as books are added and would change the day's line under a reader)
+const slugs = Object.keys(QUOTES).filter((s) => BOOK[s]).sort();
+const rounds = Math.max(0, ...slugs.map((s) => QUOTES[s].length));
+const lines = Array.from({ length: rounds }, (_, i) => slugs.flatMap((s) => (QUOTES[s][i] ? [[s, QUOTES[s][i]] as const] : []))).flat();
 const data = lines.map(([s, q]) => ({
-  text: quoteText(q.text), book: BOOK[s].title, author: BOOK[s].author, colour: BOOK[s].colour, href: readAt(s, q), page: bookUrl(s),
+  text: quoteText(q.text), book: BOOK[s].title, author: BOOK[s].author, age: BOOK[s].age, colour: BOOK[s].colour, href: readAt(s, q), page: bookUrl(s), cover: `image/covers/${s}-360.webp?v=${__COVERS__}`,
 }));
 const first = data[0];
 ---
 <section class="daily" aria-labelledby="daily-title" data-daily-line>
-  <p class="daily__eyebrow" id="daily-title">Line of the day</p>
-  <blockquote class="daily__text" data-daily-text>{first.text}</blockquote>
-  <p class="daily__from"><a href={first.page} data-daily-book>{first.book}</a>, <span data-daily-author>{first.author}</span></p>
-  <p class="line__actions daily__actions"><a class="line__open" href={first.href} data-daily-open><Icon name="read" />Open at this line</a><button type="button" class="line__share" data-quote-share data-daily-share data-quote={first.text} data-quote-book={first.book} data-quote-author={first.author} data-quote-colour={first.colour}><Icon name="share" /><span>Share as a picture</span></button></p>
+  <!-- (the book's title below is the link a keyboard or a screen reader takes) -->
+  <a class="daily__cover" href={first.page} data-daily-cover tabindex="-1" aria-hidden="true"><img src={first.cover} alt="" width="360" height="540" loading="lazy" decoding="async"></a>
+  <div class="daily__words">
+    <p class="daily__eyebrow" id="daily-title">Line of the day</p>
+    <blockquote class="daily__text" data-daily-text>{first.text}</blockquote>
+    <p class="daily__from"><a href={first.page} data-daily-book>{first.book}</a>, <span data-daily-author>{first.author}</span></p>
+    <p class="line__actions daily__actions"><a class="line__open" href={first.href} data-daily-open><Icon name="read" />Open at this line</a><button type="button" class="line__share" data-quote-share data-daily-share data-quote={first.text} data-quote-book={first.book} data-quote-author={first.author} data-quote-colour={first.colour}><Icon name="share" /><span>Share as a picture</span></button></p>
+  </div>
   <script type="application/json" data-daily-lines is:inline set:html={JSON.stringify(data).replaceAll("</", "<\\/")} />
 </section>

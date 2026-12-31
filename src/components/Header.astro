@@ -1,7 +1,7 @@
 ---
 // The header, and the menu it opens on smaller screens. With accounts, Your reading joins the other links and the
 // orange button is Sign in, or, once you are, your mark and name (filled in by the account script).
-import ButtonAlt from "./ButtonAlt.astro";
+import DuoButton from "./DuoButton.astro";
 import Icon from "./Icon.astro";
 import { ACCOUNTS } from "../lib/config";
 
@@ -16,29 +16,32 @@ const nav = [["books", "All books", "books"], ["genres", "Genres", "genres"], ["
   <nav class="header__nav" aria-label="Main">
     <ul class="header__nav-list">
       {[...nav, ...(ACCOUNTS ? [["reading", "Your reading", "reading"] as const] : [])].map(([href, text, key]) => (
-        <li><a class="button" href={href} data-nav={key} data-button><span class="button__bg"></span><span class="button__text" data-button-text>{text}</span></a></li>
+        <li><a class="navpill" href={href} data-nav={key} data-navpill><span class="navpill__text" data-letters>{text}</span></a></li>
       ))}
       {ACCOUNTS ? (
         <>
-          <li data-when="out"><ButtonAlt href="login" text="Sign in" colour="orange" size="small" data-nav="account" /></li>
-          <li data-when="in"><a class="button-alt is--orange is--small is--me" href="account" data-button-alt data-nav="account" data-when="in"><span class="button-alt__text-wrap"><span class="button-alt__bg"></span><span class="button-alt__text" data-account-me-name>Your account</span></span><span class="button-alt__icon-wrap" aria-hidden="true"><span class="button-alt__bg"></span><span class="avatar is--chip" data-account-me-avatar><Icon name="user" class="avatar__mark" /></span></span></a></li>
+          <li data-when="out"><DuoButton href="login" text="Sign in" colour="orange" size="small" data-nav="account" /></li>
+          <li data-when="in"><a class="duo is--orange is--small is--me" href="account" data-duo data-nav="account" data-when="in"><span class="duo__half duo__main"><span class="duo__text" data-account-me-name>Your account</span></span><span class="duo__half duo__side" aria-hidden="true"><span class="avatar is--chip" data-account-me-avatar><Icon name="user" class="avatar__mark" /></span></span></a></li>
         </>
       ) : (
-        <li><ButtonAlt href="reading" text="Your reading" colour="orange" size="small" data-nav="reading" /></li>
+        <li><DuoButton href="reading" text="Your reading" colour="orange" size="small" data-nav="reading" /></li>
       )}
     </ul>
   </nav>
   <div class="header__side">
-    <a class="header__social" href="https://github.com/Cl0ud-9/The-Bookshelf" aria-label="Source code on GitHub"><Icon name="github" /></a>
+    <a class="header__social" href="https://github.com/Cl0ud-9/The-Bookshelf" aria-label="Source code on GitHub"><Icon name="github" /><span class="header__tag" aria-hidden="true">Peek inside ★</span></a>
   </div>
-  <button class="button-alt is--small menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="menu">
-    <span class="button-alt__text-wrap"><span class="button-alt__bg"></span><span class="button-alt__text" data-button-alt-text>Menu</span></span>
-    <span class="button-alt__icon-wrap" aria-hidden="true"><span class="button-alt__bg"></span><Icon name="menu" class="button-alt__icon" /></span>
+  <noscript><a class="duo is--small menu-toggle" href="books"><span class="duo__half duo__main"><span class="duo__text">All books</span></span><span class="duo__half duo__side" aria-hidden="true"><Icon name="arrow" class="duo__icon" /></span></a></noscript>
+  <button class="duo is--small menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="menu">
+    <span class="duo__half duo__main"><span class="duo__text" data-letters>Menu</span></span>
+    <span class="duo__half duo__side" aria-hidden="true"><Icon name="menu" class="duo__icon" /></span>
   </button>
 </header>
 <div class="menu" id="menu" data-menu aria-label="Menu" role="dialog" aria-modal="true" hidden>
   <div class="menu__inner">
-    <button class="button-alt is--small menu-toggle is--close" type="button" data-menu-close><span class="button-alt__text-wrap"><span class="button-alt__bg"></span><span class="button-alt__text" data-button-alt-text>Close</span></span><span class="button-alt__icon-wrap" aria-hidden="true"><span class="button-alt__bg"></span><Icon name="close" class="button-alt__icon" /></span></button>
+    <div class="menu__top">
+      <button class="duo is--small menu-toggle is--close" type="button" data-menu-close><span class="duo__half duo__main"><span class="duo__text" data-letters>Close</span></span><span class="duo__half duo__side" aria-hidden="true"><Icon name="close" class="duo__icon" /></span></button>
+    </div>
     <ul class="menu__list">
       <li><a class="menu__link" href="./" data-nav="home">Home</a></li>
       <li><a class="menu__link" href="books" data-nav="books">All books</a></li>
@@ -47,13 +50,13 @@ const nav = [["books", "All books", "books"], ["genres", "Genres", "genres"], ["
       <li><a class="menu__link" href="faq" data-nav="faq">FAQ</a></li>
     </ul>
     <div class="menu__account">
-      <ButtonAlt href="reading" text="Your reading" colour="white" />
-      <ButtonAlt href="books" text="Find a book" colour="black" />
+      <DuoButton href="reading" text="Your reading" colour="white" />
+      <DuoButton href="books" text="Find a book" colour="black" />
     </div>
     {ACCOUNTS && (
       <>
-        <div class="menu__me" data-when="out"><ButtonAlt href="login" text="Sign in" colour="orange" /><p class="menu__me-text">New here? <a href="signup">Create a free account</a></p></div>
-        <div class="menu__me" data-when="in"><a class="button-alt is--orange is--me" href="account" data-button-alt data-nav="account" data-when="in"><span class="button-alt__text-wrap"><span class="button-alt__bg"></span><span class="button-alt__text" data-account-me-name>Your account</span></span><span class="button-alt__icon-wrap" aria-hidden="true"><span class="button-alt__bg"></span><span class="avatar is--chip" data-account-me-avatar><Icon name="user" class="avatar__mark" /></span></span></a></div>
+        <div class="menu__me" data-when="out"><DuoButton href="login" text="Sign in" colour="orange" /><p class="menu__me-text">New here? <a href="signup">Create a free account</a></p></div>
+        <div class="menu__me" data-when="in"><a class="duo is--orange is--me" href="account" data-duo data-nav="account" data-when="in"><span class="duo__half duo__main"><span class="duo__text" data-account-me-name>Your account</span></span><span class="duo__half duo__side" aria-hidden="true"><span class="avatar is--chip" data-account-me-avatar><Icon name="user" class="avatar__mark" /></span></span></a><button type="button" class="menu__signout" data-signout><Icon name="logout" />Sign out</button></div>
       </>
     )}
     <p class="menu__note accent-note">See you between the pages!</p>

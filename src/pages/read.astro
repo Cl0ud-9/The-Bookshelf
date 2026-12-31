@@ -14,7 +14,7 @@ const flows: readonly (readonly [string, string, IconName])[] = [["scroll", "Scr
 const swatches = [["yellow", "Yellow highlight"], ["green", "Green highlight"], ["blue", "Blue highlight"], ["pink", "Pink highlight"]] as const;
 ---
 <Base name="reader" path="read" title="Reading | The Bookshelf" description="Read a free classic in your browser." theme="pale-yellow" withFooter={false}>
-<section class="reader" data-reader data-lenis-prevent aria-label="Reader">
+<section class="reader" data-reader data-covers={__COVERS__} data-lenis-prevent aria-label="Reader">
   <script is:inline>
     // The layout the reader will choose (reader.js, layoutNow), set before the page is first drawn, so the book is not
     // laid out as one page and then widened to two as the reader starts (on a slow connection Chrome draws the page
@@ -58,7 +58,7 @@ const swatches = [["yellow", "Yellow highlight"], ["green", "Green highlight"], 
     <button class="reader__turn is--next" type="button" data-reader-next aria-label="Next page"><Icon name="next" /></button>
     <p class="reader__message" role="status" data-reader-message>Opening the book…</p>
     <button class="reader__return" type="button" data-reader-return hidden><Icon name="left" /><span>Back to <span data-reader-return-label>where you were</span></span></button>
-    <noscript><p class="reader__message">The reader needs JavaScript. Every book can also be downloaded from its page in <a href="books">All books</a>.</p></noscript>
+    <noscript><style is:inline>[data-reader-message], .reader__bar button, .reader__turn, .reader__foot { display: none; }</style><p class="reader__message">The reader needs JavaScript. Every book can also be downloaded from its page in <a href="books">All books</a>.</p></noscript>
   </div>
   <div class="reader__foot"><span class="reader__chapter" data-reader-chapter></span><span class="reader__progress"><span data-reader-bar></span></span><span class="reader__page" data-reader-page title="Pages in this chapter"></span><span class="reader__left" data-reader-left></span><span class="reader__percent" data-reader-percent></span></div>
   <nav class="reader__panel" id="reader-contents" aria-label="Contents" data-reader-panel hidden>
@@ -151,8 +151,9 @@ const swatches = [["yellow", "Yellow highlight"], ["green", "Green highlight"], 
       preload("fetch", `books/${slug}.epub`);
       // the closed book waits on the desk from the first moment, rather than once the reader's scripts have come
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        preload("image", `image/covers/${slug}-360.webp`);
-        reader.querySelector("[data-reader-intro-img]").src = `image/covers/${slug}-360.webp`;
+        const cover = `image/covers/${slug}-360.webp?v=${reader.dataset.covers}`;
+        preload("image", cover);
+        reader.querySelector("[data-reader-intro-img]").src = cover;
         reader.classList.add("is--opening", "is--early");
       }
     } catch { /* the reader fetches them itself */ }

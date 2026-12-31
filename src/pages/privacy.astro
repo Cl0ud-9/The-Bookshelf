@@ -15,6 +15,7 @@ import { ACCOUNTS } from "../lib/config";
   {ACCOUNTS && (
     <>
       <h2>If you make an account</h2>
+      {ACCOUNTS.appCheckKey && <p>Signing in also loads Google’s reCAPTCHA, which checks that requests come from this site and not from a script. Google’s privacy policy applies to what it sees.</p>}
       <p>Accounts are run on Google’s Firebase. Signing in uses Firebase Authentication; what your account keeps is stored in Cloud Firestore.</p>
       <ul>
         <li><strong>To sign you in:</strong> your email address, and your password if you made one (Firebase stores only a scrambled form of it, which nobody can read). Signing in with Google also gives Firebase your Google account’s name and picture, which this site does not use or show.</li>
@@ -28,7 +29,7 @@ import { ACCOUNTS } from "../lib/config";
     </>
   )}
   <h2>Other sites</h2>
-  <p>The site is hosted by Cloudflare Pages, which, like any web host, sees your IP address when your browser asks for a page. Looking up a word asks Wiktionary for its meaning, and listening to a book takes you to LibriVox. Each has its own privacy policy.</p>
+  <p>The site is hosted by Cloudflare, which, like any web host, sees your IP address when your browser asks for a page. Looking up a word asks Wiktionary for its meaning, and listening to a book takes you to LibriVox. Each has its own privacy policy.</p>
   <h2>Questions</h2>
   <p>Ask through the project on <a href="https://github.com/Cl0ud-9/The-Bookshelf/issues">GitHub</a>. There are no ads here, and nothing about you is ever sold or shared.</p>
   <p class="prose__date">Last changed on 11 December 2026.</p>

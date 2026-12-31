@@ -309,7 +309,7 @@ export function mount(rootEl, { burst, reducedMotion: still }) {
     caps.forEach((c, r) => { if (!keep[r]) { c.classList.remove("is--pop"); c.textContent = "…"; } });
     reelEls.forEach((el) => el.classList.remove("is--hit"));
     const answer = [keep[0] ? shown[0] : one(book.moods), keep[1] ? shown[1] : one(book.genres), book.length];
-    new Image().src = `image/covers/${book.slug}-720.webp`;
+    new Image().src = `image/covers/${book.slug}-720.webp?v=${__COVERS__}`;
     await Promise.all(answer.map((to, r) => (keep[r] ? null : spinReel(data, r, to).then(() => {
       reelEls[r].classList.add("is--hit");
       caps[r].textContent = labelOf(data, r, to);
@@ -366,7 +366,7 @@ export function mount(rootEl, { burst, reducedMotion: still }) {
     const m = mini.getBoundingClientRect(), o = rootEl.getBoundingClientRect();
     rootEl.style.setProperty("--ox", `${m.left - o.left + m.width / 2}px`);
     rootEl.style.setProperty("--oy", `${m.top - o.top + m.height / 2}px`);
-    cover.src = `image/covers/${book.slug}-720.webp`;
+    cover.src = `image/covers/${book.slug}-720.webp?v=${__COVERS__}`;
     cover.alt = "";
     link.removeAttribute("href");
     link.tabIndex = -1;

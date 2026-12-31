@@ -95,6 +95,10 @@
       const app = m.initializeApp({ apiKey: config.apiKey, authDomain: config.authDomain, projectId: config.projectId, appId: config.appId });
       auth = m.initializeAuth(app, { persistence: [m.indexedDBLocalPersistence, m.browserLocalPersistence], popupRedirectResolver: m.browserPopupRedirectResolver });
       db = m.getFirestore(app);
+      // App Check, once a key is set up: the database then answers this site only, not a script using its settings
+      if (config.appCheckKey && !config.emulator) {
+        m.initializeAppCheck(app, { provider: new m.ReCaptchaEnterpriseProvider(config.appCheckKey), isTokenAutoRefreshEnabled: true });
+      }
       if (config.emulator) {
         // local testing only (README: "Trying accounts locally")
         m.connectAuthEmulator(auth, `http://${config.emulator}:9099`, { disableWarnings: true });
@@ -221,13 +225,13 @@
     if (dirty) await sync("signing out").catch(() => {});
     await sdk();
     await fb.signOut(auth);
-    forgetDevice(clear);
+    await forgetDevice(clear);
   }
-  function forgetDevice(clear) {
+  async function forgetDevice(clear) {
     drop(KEYS.sync);
     drop(KEYS.others);
     pending = null;
-    if (clear) clearDevice();
+    if (clear) await clearDevice();
   }
   // This device's reading, gone (not the account's): places, reading time, notes, and whose they were
   async function clearDevice() {
@@ -311,7 +315,7 @@
     batch.delete(fb.doc(db, "users", uid));
     await batch.commit();
     await fb.deleteUser(auth.currentUser); // (a sign-in this recent is accepted)
-    forgetDevice(false);
+    await forgetDevice(false);
     drop(KEYS.owner); // what stays on the device is nobody's account's now
   }
   // Asked for before deleting an account that signed in a while ago
@@ -375,6 +379,8 @@
       const me = device();
       const userRef = fb.doc(db, "users", uid);
       const remote = (await fb.getDoc(userRef)).data() || {};
+      // sharing turned off (or on) elsewhere counts here too, before anything is published
+      if (remote.handle) keepProfile({ ...profile, public: Boolean(remote.public), showLines: Boolean(remote.showLines) });
 
       // Your place in each book
       const places = mergePlaces(read(KEYS.places, {}), remote.places);
@@ -537,8 +543,13 @@
       spot.replaceWith(mark);
       mark.setAttribute("data-account-me-avatar", "");
     });
-    document.querySelectorAll(".button-alt.is--me").forEach((button) => button.setAttribute("aria-label", `Your account, ${profile.name}`));
+    document.querySelectorAll(".duo.is--me").forEach((button) => button.setAttribute("aria-label", `Your account, ${profile.name}`));
   }
+
+  // Sign out, from the menu
+  document.addEventListener("click", (event) => {
+    if (event.target.closest?.("[data-signout]")) signOutNow(false).catch(() => {});
+  });
 
   const api = {
     get enabled() { return Boolean(config); },

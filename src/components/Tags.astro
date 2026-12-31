@@ -1,5 +1,6 @@
 ---
 import { TAG_COLOURS } from "../lib/library";
+import { slugify } from "../lib/text";
 
 interface Props {
   genres: readonly string[];
@@ -12,4 +13,4 @@ const colour = (g: string): string => {
   return c === card ? "white" : c;
 };
 ---
-<ul class="tags" aria-label="Genres">{genres.map((g) => <li class="tag" style={`--tag:var(--${colour(g)})`}>{g}</li>)}</ul>
+<ul class="tags" aria-label="Genres">{genres.map((g) => <li class="tag" data-genre={slugify(g)} style={`--tag:var(--${colour(g)})`}>{g}</li>)}</ul>

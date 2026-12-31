@@ -10,6 +10,8 @@ export interface AccountsConfig {
   appId?: string;
   /** "localhost" or "127.0.0.1": sign in to Firebase's local emulators instead */
   emulator?: string;
+  /** a reCAPTCHA Enterprise site key: only this site may then use the database (Firebase App Check) */
+  appCheckKey?: string;
 }
 
 // Accounts, if they are turned on: the web app's Firebase configuration as JSON, set as FIREBASE_CONFIG. These values
@@ -25,7 +27,7 @@ function accountsConfig(): AccountsConfig | null {
     throw new Error("FIREBASE_CONFIG is not JSON: copy the firebaseConfig object from the Firebase console, keys in quotes");
   }
   const keep = Object.fromEntries(
-    (["apiKey", "authDomain", "projectId", "appId", "emulator"] as const).filter((k) => given[k]).map((k) => [k, String(given[k])]),
+    (["apiKey", "authDomain", "projectId", "appId", "emulator", "appCheckKey"] as const).filter((k) => given[k]).map((k) => [k, String(given[k])]),
   ) as Partial<AccountsConfig>;
   const missing = (["apiKey", "authDomain", "projectId"] as const).filter((k) => !keep[k]);
   if (missing.length) throw new Error(`FIREBASE_CONFIG is missing ${missing.join(", ")}`);

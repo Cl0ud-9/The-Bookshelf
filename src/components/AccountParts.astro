@@ -26,6 +26,7 @@ const MARKS: readonly (readonly [IconName, string])[] = [["book", "Book"], ["sta
     <fieldset class="acct__choices"><legend class="acct__label">Mark</legend><div class="acct__options">{MARKS.map(([m, label], i) => <label class="acct__mark" title={label}><input type="radio" name="mark" value={m} checked={i === 0}><span><Icon name={m} /></span><span class="sr-only">{label}</span></label>)}</div></fieldset>
     <p class="mine__actions"><button type="submit" class="mine__button is--primary" data-acct-save><Icon name="check" /><span data-acct-save-label>Save</span></button><button type="button" class="mine__button is--quiet" data-acct-cancel hidden>Cancel</button></p>
     <p class="acct__message" role="status" aria-live="polite" data-acct-setup-message></p>
+    <p class="mine__actions" data-acct-setup-leave hidden><button type="button" class="mine__button is--small is--quiet" data-acct-setup-delete><Icon name="trash" /><span>Delete this account instead</span></button></p>
   </form>
 ) : (
   <section class={`${className} acct__merge`} data-acct-merge hidden aria-labelledby="merge-title">

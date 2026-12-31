@@ -3,6 +3,7 @@
 usage: npm run build && npm run preview, then: python tests/e2e/check.py [BASE_URL] [SCREENSHOT_DIR]   (needs Playwright and Google Chrome)
 """
 import json
+import re
 import sys
 import unicodedata
 import urllib.parse
@@ -18,18 +19,36 @@ LIBRARY = json.loads((Path(__file__).resolve().parents[2] / "data" / "books.json
 
 
 
+def filters(page):
+    """All books keeps its choices behind Filters: opened before one is made"""
+    if page.locator("[data-filters-toggle]").get_attribute("aria-expanded") != "true":
+        page.locator("[data-filters-toggle]").click(); page.wait_for_timeout(350)
+
+
 def load_all(page):
-    """All books builds its cards a batch at a time, as the end of the list comes near: scroll on until every one is built"""
-    for _ in range(150):
-        n = page.locator(".book-card").count()
-        page.evaluate("window.scrollTo(0, document.body.scrollHeight)"); page.wait_for_timeout(200)
-        if page.locator(".book-card").count() == n and page.evaluate("document.querySelector('[data-search-more]').hidden"):
-            break
-    page.evaluate("window.scrollTo(0, 0)")
-    return page.locator(".book-card").count()
+    """All books shows a page of books at a time: turn through every page, and count the different books seen"""
+    page.wait_for_selector("[data-pager]", state="attached")
+    page.locator("[data-search-more]").scroll_into_view_if_needed(); page.wait_for_timeout(800)
+    seen = set()
+    for _ in range(100):
+        seen.update(page.eval_on_selector_all(".book-card", "cards => cards.map(c => c.id)"))
+        onward = page.locator("[data-pager] [rel=next]")
+        if not onward.count(): break
+        at = page.locator("[data-pager] [aria-current]").inner_text()
+        onward.click()
+        page.wait_for_function("at => document.querySelector('[data-pager] [aria-current]').textContent !== at", arg=at)
+        page.wait_for_timeout(1700)
+    first = page.locator("[data-pager] [data-page='1']:not([aria-label])")
+    if first.count() and not first.get_attribute("aria-current"):
+        first.click(); page.wait_for_timeout(2000)  # leave the list where it was found
+    return len(seen)
 
 def plain(text):
     return "".join(c for c in unicodedata.normalize("NFD", text.lower()) if unicodedata.category(c) != "Mn")
+
+
+def slug_of(name):
+    return "-".join(re.findall(r"[a-z0-9]+", plain(name).replace("’", "").replace("'", "")))
 
 
 def ok(cond, what):
@@ -96,11 +115,9 @@ with sync_playwright() as p:
     ok(not acc.evaluate("d => d.open"), "question closes")
 
     # the footer's feed of the book of the month
-    feed_url = page.locator(".footer [data-copy-feed]").get_attribute("data-copy-feed")
-    follow = page.locator(".footer__follow a")
-    ok(feed_url.endswith("/feed.xml") and follow.count() == 2 and all(urllib.parse.quote(feed_url, safe="") in follow.nth(i).get_attribute("href") for i in range(2)),
-       "the footer follows the book-of-the-month feed in Feedly or Inoreader, or copies its address")
-    page.locator(".footer [data-copy-feed]").scroll_into_view_if_needed()
+    follow = page.locator(".footer a[href^='https://feedly.com/']")
+    ok(follow.count() == 1 and urllib.parse.unquote(follow.get_attribute("href")).endswith("/feed.xml"), "the footer follows the book-of-the-month feed in Feedly")
+    follow.scroll_into_view_if_needed()
     page.wait_for_timeout(1500)
     feed = page.request.get(BASE + "feed.xml")
     ok(feed.ok and "<entry>" in feed.text() and "Book of the month" in feed.text(), "the feed has the books of the month")
@@ -110,6 +127,12 @@ with sync_playwright() as p:
     page.wait_for_timeout(2200)
     new_top = page.locator("#new").bounding_box()["y"]
     ok(abs(new_top) < 120, f"New on the shelf link scrolls to the section (top at {new_top:.0f})")
+
+    # every genre on the home page leads to a choice All books knows (From India and Non-fiction did not)
+    hrefs = page.evaluate("[...document.querySelectorAll('.genre__link')].map(a => a.getAttribute('href'))")
+    groups = {slug_of(g) for b in LIBRARY for g in b["genres"]}
+    odd = [h for h in hrefs if h.startswith("books?") and not (h in ("books?kind=nonfiction", "books?collection=india") or h.removeprefix("books?genre=") in groups)]
+    ok(not odd, f"home genre links all filter All books {odd}")
 
     # page transition to All books via a genre link
     page.locator(".genre__link").first.scroll_into_view_if_needed()
@@ -131,6 +154,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(500)
     st = page.locator("[data-search-status]").inner_text()
     ok(f"{len(brontes)} book" in st and len(brontes) >= 3, f"search + genre finds the Brontës without the accent: {st}")
+    filters(page)
     page.locator(".chip[aria-pressed=true]").click()
     page.fill("#search-box", "sherlock")
     page.wait_for_timeout(500)
@@ -142,6 +166,7 @@ with sync_playwright() as p:
     ok(page.locator("[data-search-empty]").is_visible(), "no-match message shows")
     page.fill("#search-box", "")
     page.wait_for_timeout(400)
+    filters(page)
     page.locator(".kinds [data-kind='']").click()  # (un-picking the genre leaves its kind, Fiction, chosen)
     page.wait_for_timeout(500)
     built = load_all(page)
@@ -291,7 +316,10 @@ with sync_playwright() as p:
     ok(len(lit) == 1 and lit[0] >= 3, f"scrolling lights the topic being read (pill {lit})")
     # a link to a section of another page lands on that section
     page.locator("footer a[href='./#new']").click()
-    page.wait_for_timeout(3500)
+    try:  # it glides there once the page has arrived
+        page.wait_for_function("Math.abs(document.getElementById('new')?.getBoundingClientRect().top ?? 9999) < 120", timeout=8000)
+    except Exception:
+        pass
     new_top = page.locator("#new").bounding_box()["y"]
     ok(page.url.endswith("/#new") and abs(new_top) < 120, f"a link to a section of home lands on it ({new_top:.0f})")
     print("desktop console:", errors or "clean")

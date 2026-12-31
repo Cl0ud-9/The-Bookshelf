@@ -1,0 +1,9 @@
+{
+  "name": "deploy-tools",
+  "private": true,
+  "description": "What publishes the site, kept apart from the site's own packages and fixed by its own lockfile",
+  "devDependencies": {
+    "@lhci/cli": "0.15.1",
+    "wrangler": "4.152.0"
+  }
+}

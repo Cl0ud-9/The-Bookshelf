@@ -191,6 +191,30 @@
       busy(save, false);
     });
     $("[data-acct-cancel]")?.addEventListener("click", () => onCancel?.());
+    // An account that never chose a username has no other page to be deleted from
+    const leave = $("[data-acct-setup-delete]");
+    let armed = 0;
+    leave.addEventListener("click", async () => {
+      const label = leave.querySelector("span");
+      if (!armed) {
+        armed = life.later(() => { armed = 0; label.textContent = "Delete this account instead"; }, 6000);
+        label.textContent = "Press again to delete it for good";
+        return;
+      }
+      clearTimeout(armed);
+      armed = 0;
+      busy(leave, true);
+      try {
+        await account.deleteAccount();
+      } catch (error) {
+        if (error?.code === "auth/requires-recent-login") {
+          say(message, "For your safety, sign in again first, then delete it.");
+          await account.signOut(false).catch(() => {});
+        } else say(message, account.explain(error));
+      }
+      busy(leave, false);
+      label.textContent = "Delete this account instead";
+    });
     return {
       fill(profile, { editing = false, saveLabel = "Save" } = {}) {
         const s = profile.suggestion || {};
@@ -203,6 +227,7 @@
         $("[data-acct-save-label]").textContent = saveLabel;
         const cancel = $("[data-acct-cancel]");
         if (cancel) cancel.hidden = !editing;
+        $("[data-acct-setup-leave]").hidden = editing;
         say(message, "");
         nameNote.textContent = "";
         preview();
@@ -341,9 +366,9 @@
     });
 
     const leaveMessage = $("[data-acct-leave-message]");
-    $("[data-acct-signout]").addEventListener("click", async () => {
+    root.querySelectorAll("[data-acct-signout]").forEach((button) => button.addEventListener("click", async () => {
       try { await account.signOut(false); say(message, "Signed out. Your reading is still on this device.", true); } catch (error) { say(leaveMessage, account.explain(error)); }
-    });
+    }));
     $("[data-acct-signout-clear]").addEventListener("click", async () => {
       try { await account.signOut(true); say(message, "Signed out, and this device’s copy of your reading is cleared.", true); } catch (error) { say(leaveMessage, account.explain(error)); }
     });
@@ -446,7 +471,7 @@
       const b = library[slug];
       const li = el("li", "mine__book");
       const img = el("img", "mine__cover");
-      img.src = `image/covers/${slug}-360.webp`;
+      img.src = `image/covers/${slug}-360.webp?v=${__COVERS__}`;
       img.alt = "";
       img.width = 90;
       img.height = 135;
@@ -472,9 +497,11 @@
       page.querySelector("[data-profile-avatar]").replaceChildren(account.avatar(data, "huge"));
       page.querySelector("[data-profile-name]").textContent = data.name;
       page.querySelector("[data-profile-about]").textContent = `@${data.handle} · Reader since ${month(data.since || Date.now())}`;
-      const reading = (data.reading || []).filter((r) => library[r.book]);
-      const finished = (data.finished || []).filter((r) => library[r.book]);
-      const lines = (data.lines || []).filter((r) => library[r.book]);
+      // another reader wrote this: only entries about books on the shelf, with numbers where numbers belong
+      const listed = (list) => (Array.isArray(list) ? list : []).filter((r) => r && Object.hasOwn(library, r.book));
+      const reading = listed(data.reading).map((r) => ({ book: r.book, percent: Math.min(100, Math.max(0, Math.round(Number(r.percent) || 0))) }));
+      const finished = listed(data.finished);
+      const lines = listed(data.lines);
       $("[data-profile-stats]").hidden = false;
       $("[data-profile-stat=finished]").textContent = String(finished.length);
       $("[data-profile-stat=reading]").textContent = String(reading.length);

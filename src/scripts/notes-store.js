@@ -55,8 +55,14 @@
     }));
   }
 
+  // A note from a damaged or made-up backup may have the wrong kind of thing in a field: that field is left out, rather
+  // than stopping the page that lists the notes
+  const KINDS = { note: "string", chapter: "string", style: "string", text: "string", percent: "number", updated: "number", created: "number" };
+  /** @param {any} n */
+  const tidy = (n) => Object.fromEntries(Object.entries(n).filter(([key, value]) => !(key in KINDS) || typeof value === KINDS[/** @type {keyof typeof KINDS} */ (key)]));
+
   /** @param {Note[]} notes */
-  const byPlace = (notes) => notes.sort((a, b) => (a.book === b.book ? (a.percent ?? 0) - (b.percent ?? 0) || a.created - b.created : a.book.localeCompare(b.book)));
+  const byPlace = (notes) => /** @type {Note[]} */ (notes.map(tidy)).sort((a, b) => (a.book === b.book ? (a.percent ?? 0) - (b.percent ?? 0) || a.created - b.created : a.book.localeCompare(b.book)));
 
   // Notes removed on this device since the last sync, so the account removes them too: { id: time removed }
   const REMOVED = "bookshelf:removed";
@@ -121,7 +127,7 @@
       let added = 0;
       for (const n of valid) {
         const have = await api.get(n.id);
-        if (!have || (have.updated ?? 0) < (n.updated ?? 0)) { await api.keep(n); added += 1; }
+        if (!have || (have.updated ?? 0) < (n.updated ?? 0)) { await api.keep(/** @type {Note} */ (tidy(n))); added += 1; }
       }
       if (added) changed();
       return added;

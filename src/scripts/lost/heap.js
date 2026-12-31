@@ -804,7 +804,7 @@ export function mount(root, { burst: confetti, reducedMotion: still }) {
         el.append(label);
         b.label = label;
         b.picture = new Image();
-        b.picture.src = `image/covers/${book.slug}-360.webp`;
+        b.picture.src = `image/covers/${book.slug}-360.webp?v=${__COVERS__}`;
         el.style.fontSize = `${h * 0.4}px`;
         const fits = (label.clientWidth - 3) / Math.max(1, label.scrollWidth);
         if (fits < 1) el.style.fontSize = `${Math.max(8, h * 0.4 * fits)}px`;
@@ -818,8 +818,8 @@ export function mount(root, { burst: confetti, reducedMotion: still }) {
         img.draggable = false;
         img.decoding = "async";
         img.sizes = `${w}px`;
-        img.srcset = `image/covers/${book.slug}-360.webp 360w, image/covers/${book.slug}-720.webp 720w`;
-        img.src = `image/covers/${book.slug}-360.webp`;
+        img.srcset = `image/covers/${book.slug}-360.webp?v=${__COVERS__} 360w, image/covers/${book.slug}-720.webp?v=${__COVERS__} 720w`;
+        img.src = `image/covers/${book.slug}-360.webp?v=${__COVERS__}`;
         el.append(img);
       }
     });
@@ -900,7 +900,7 @@ export function mount(root, { burst: confetti, reducedMotion: still }) {
   const played = (animation) => animation.finished.catch(() => {});
   const fill = (b) => {
     const k = b.book, hours = Math.floor(k.minutes / 60);
-    $("[data-card-cover]").src = `image/covers/${k.slug}-720.webp`;
+    $("[data-card-cover]").src = `image/covers/${k.slug}-720.webp?v=${__COVERS__}`;
     $("[data-card-title]").textContent = k.title.split(" : ")[0];
     $("[data-card-by]").textContent = `by ${k.author}`;
     $("[data-card-genre]").textContent = k.genre;

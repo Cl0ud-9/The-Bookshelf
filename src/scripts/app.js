@@ -2,6 +2,7 @@
    Built on GSAP (with ScrollTrigger, SplitText, CustomEase, Inertia and DrawSVG), Lenis, Barba and Smooothy.
    Each page's effects are created inside a gsap.context, so leaving a page reverts all of them in one call. */
 import { opening } from "./opening.js";
+import "./peek.js";
 
 (() => {
   "use strict";
@@ -9,6 +10,8 @@ import { opening } from "./opening.js";
   const root = document.documentElement;
   window.bookshelfReady = true;
 
+  // the element an address's #part names; one that is not properly encoded ("#%") names none, rather than throwing
+  const anchorId = (hash) => { try { return decodeURIComponent(hash.slice(1)); } catch { return ""; } };
   const reduceMotionQuery = matchMedia("(prefers-reduced-motion: reduce)");
   const reducedMotion = () => reduceMotionQuery.matches;
   const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
@@ -50,17 +53,21 @@ import { opening } from "./opening.js";
 
   let lenis = null;
   if (window.Lenis && !reducedMotion()) {
-    lenis = new window.Lenis({ lerp: 0.2, autoRaf: false });
+    // (a drop-down list scrolls itself: taken by the smooth scrolling, the wheel over it moved the page instead)
+    lenis = new window.Lenis({ lerp: 0.2, autoRaf: false, prevent: (node) => node.nodeName === "SELECT" });
     lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.add((time) => lenis.raf(time * 1000));
     gsap.ticker.lagSmoothing(0);
   }
 
-  function scrollToTarget(target, immediate = false) {
+  // gathers speed and sets down gently, for a long way down a page
+  const easeBoth = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
+  function scrollToTarget(target, immediate = false, glide = {}) {
     if (!target) return;
     // It stops below the header and any sticky bar: the page's scroll-padding-top and the target's own
     // scroll-margin-top, which Lenis counts as the browser does
-    if (lenis) lenis.scrollTo(target, { duration: 1.2, immediate, lock: !immediate });
+    if (lenis) lenis.scrollTo(target, { duration: 1.2, immediate, lock: !immediate, ...glide });
     else target.scrollIntoView({ behavior: immediate || reducedMotion() ? "auto" : "smooth" });
   }
 
@@ -91,13 +98,15 @@ import { opening } from "./opening.js";
       if (lenis) lenis.scrollTo(0, { duration: 1.2 }); else window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" });
       return;
     }
-    const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+    const target = document.getElementById(anchorId(url.hash));
     if (!target) return;
     event.preventDefault();
     event.stopPropagation();
     closeMenu();
     history.replaceState(null, "", url.hash);
     scrollToTarget(target);
+    // the keyboard goes there too ("Skip to content")
+    if (target.tabIndex >= -1 && target.matches("[tabindex]")) target.focus({ preventScroll: true });
   }, true);
 
   /* ---------------- Header and menu ---------------- */
@@ -154,7 +163,7 @@ import { opening } from "./opening.js";
 
   menuToggle.addEventListener("click", openMenu);
   menu.querySelector("[data-menu-close]").addEventListener("click", () => { closeMenu(); menuToggle.focus(); });
-  menu.addEventListener("click", (event) => { if (event.target.closest("a")) closeMenu(); });
+  menu.addEventListener("click", (event) => { if (event.target.closest("a, [data-signout]")) closeMenu(); });
   document.addEventListener("keydown", (event) => {
     if (menu.hidden) return;
     if (event.key === "Escape") { closeMenu(); menuToggle.focus(); }
@@ -196,13 +205,27 @@ import { opening } from "./opening.js";
     return SplitText.create(visual, { ...vars, aria: "none" });
   }
 
+  // Words split apart measure a hair wider than the line they made up (the spaces between them are no longer kerned),
+  // which could push a word onto a line of its own, to jump back when the heading is put together again. Widened by
+  // those few pixels while it is apart, it keeps its lines. Returns what undoes the widening.
+  function keepLines(el, height, width) {
+    for (let extra = 2; el.offsetHeight > height + 4 && extra <= width * 0.08; extra += 2) {
+      el.style.width = `${width + extra}px`;
+      el.style.maxWidth = "none";
+    }
+    return () => { el.style.width = el.style.maxWidth = ""; };
+  }
+
   // Headings stretch in word by word with an elastic snap
   // Once text has landed it is put back together: hundreds of finished letters and words that each keep a transform
   // make every later frame slower to put on screen
   function stretchWords(tl, el, position) {
     if (!el) return;
+    const height = el.offsetHeight, width = el.offsetWidth;
     const split = SplitText.create(el, { type: "words", wordsClass: "split-word" }); // headings only
-    gsap.set(split.words, { display: "inline-block", transformOrigin: "top left",
+    gsap.set(split.words, { display: "inline-block" });
+    const release = keepLines(el, height, width);
+    gsap.set(split.words, { transformOrigin: "top left",
       yPercent: -10, xPercent: 40, scaleY: 0.1, scaleX: 0.85, rotate: 8, opacity: 0 });
     tl.to(split.words,
       {
@@ -210,7 +233,7 @@ import { opening } from "./opening.js";
           "10%": { opacity: 1 },
           "100%": { yPercent: 0, xPercent: 0, scaleY: 1, scaleX: 1, rotate: 0, ease: ELASTIC },
         },
-        duration: 0.875, stagger: 0.088, onComplete: () => split.revert(),
+        duration: 0.875, stagger: 0.088, onComplete: () => { split.revert(); release(); },
       }, position);
   }
 
@@ -227,7 +250,9 @@ import { opening } from "./opening.js";
 
   /* ---------------- Page intros ---------------- */
 
-  // Sets the start state of a page's opening animation and returns a function that plays it on a timeline
+  // Sets the start state of a page's opening animation and returns a function that plays it on a timeline. Only what is
+  // in the hero moves, never the hero itself: faded in whole, its colour arrived after the squiggle had moved off it,
+  // and every page change flashed white
   function pageIntro(container, { bringBooks = true } = {}) {
     const home = container.querySelector("[data-intro-home]");
     const small = container.querySelector("[data-intro-page]");
@@ -240,7 +265,9 @@ import { opening } from "./opening.js";
     const content = hero.querySelector("[data-hero-content]");
     const bg = hero.querySelector("[data-hero-bg]");
     const books = bringBooks ? gsap.utils.toArray(".hero__book, .book-hero__visual", hero) : [];
+    const noteHeight = note?.offsetHeight, noteWidth = note?.offsetWidth;
     const noteSplit = note ? scribbleIn(note) : null;
+    const releaseNote = note ? keepLines(note, noteHeight, noteWidth) : null;
 
     // Not quite 0: the browser then draws the text and the big covers while the squiggle still hides them. At 0 the
     // covers' first draw cost a couple of frames mid-opening, and Chrome did not count the text as shown until the
@@ -249,15 +276,13 @@ import { opening } from "./opening.js";
     if (content) gsap.set(content, { opacity: 0.001, y: "5em" });
     if (books.length) gsap.set(books, { opacity: 0.001, y: "6em" });
     if (bg && desktop.matches) gsap.set(bg, { clipPath: "ellipse(20% 0% at 100% 100%)" });
-    if (small) gsap.set(small, { y: "-5em", opacity: 0.001 });
 
     return (tl, at) => {
-      if (small) tl.to(small, { y: "0em", opacity: 1, duration: 0.4, ease: "energy" }, at + 0.1);
       if (bg && desktop.matches) tl.to(bg, { clipPath: "ellipse(150% 130% at 100% 100%)", duration: 1.1, ease: "circ.out" }, at + 0.2);
       stretchWords(tl, title, at + 0.25);
       if (paragraph) tl.to(paragraph, { opacity: 1, y: "0em", duration: 0.35, ease: "energy" }, at + 0.45);
       if (button) tl.to(button, { opacity: 1, y: "0em", duration: 0.35, ease: "energy" }, at + 0.525);
-      if (noteSplit) tl.to(noteSplit.chars, { ...scribbleTo, onComplete: () => noteSplit.revert() }, at + 0.45);
+      if (noteSplit) tl.to(noteSplit.chars, { ...scribbleTo, onComplete: () => { noteSplit.revert(); releaseNote(); } }, at + 0.45);
       if (content) tl.to(content, { y: "0em", opacity: 1, duration: 0.6, ease: "energy" }, at + 0.35);
       // Straight up into place, no turning: an elastic, rotating entrance made these big books look like they wobbled
       if (books.length) tl.to(books, { opacity: 1, y: "0em", duration: 1.1, ease: "expo.out", stagger: 0.08 }, at + 0.15);
@@ -284,16 +309,26 @@ import { opening } from "./opening.js";
       keyframes: { "95%": { strokeWidth: "8%", ease: "circ.out" }, "100%": { drawSVG: "100% 100%" } },
       duration: 1.25,
     }, at + delay);
+    tl.call(() => root.classList.remove("is-curtain"), null, at + delay + 0.2); // the scrollbar comes back as the cover leaves
   }
   function hideSnake() {
     gsap.set(snake, { drawSVG: "0% 0%" });
     gsap.set(transitionLogo, { autoAlpha: 0 });
+    root.classList.remove("is-curtain");
+    transitionLogo.style.left = transitionLogo.style.position = "";
   }
 
   // Settled once the squiggle has uncovered most of the new page, so the reader can open its book where it is seen
   let pageShown = Promise.resolve();
   let showPage = () => {};
-  const awaitShown = () => { pageShown = new Promise((resolve) => { showPage = resolve; }); };
+  let inView = false;
+  const awaitShown = () => {
+    inView = false;
+    pageShown = new Promise((resolve) => { showPage = () => { inView = true; resolve(); }; });
+  };
+  // What is already on the screen being read is left alone: an entrance built late, after a fast flick had brought the
+  // words into view, took them away to play them in, which looked like a flicker
+  const alreadySeen = (el) => inView && el.getBoundingClientRect().top < innerHeight;
 
   function runOnce(container) {
     gsap.set(snake, { drawSVG: "0% 100%", strokeWidth: COVER });
@@ -318,7 +353,7 @@ import { opening } from "./opening.js";
     if (books) logo.style.visibility = "hidden";
     gsap.set(header, { yPercent: books ? 0 : -100 });
     const play = pageIntro(container);
-    root.classList.add("is-ready");
+    root.classList.add("is-ready", "is-curtain");
     root.classList.remove("is-loading");
     const tl = gsap.timeline({ paused: true });
     if (carried) hideLogo(tl, 0, 0.1);
@@ -333,7 +368,7 @@ import { opening } from "./opening.js";
     // The heavy first-load work (fonts, measuring every scroll trigger, decoding the hero's covers) is done while the
     // squiggle still covers a still screen: done during the animation, it made the opening stutter
     // (the books start once that is done, and once the logo's type is in)
-    return firstLoadReady(container).then(async () => {
+    return firstLoadReady(container, { opening: books }).then(async () => {
       if (books) {
         try {
           const made = opening(header);
@@ -351,9 +386,11 @@ import { opening } from "./opening.js";
     });
   }
 
-  function firstLoadReady(container) {
-    const loaded = document.readyState === "complete" ? null : new Promise((r) => addEventListener("load", r, { once: true }));
-    const covers = [...container.querySelectorAll(".hero img, .book-hero img, .hero-xs img")].map((img) => img.decode().catch(() => {}));
+  // With the opening it waits for the type alone (the logo is made of it): the opening covers the page for a few seconds,
+  // and the pictures behind it arrive meanwhile. Waiting for them first only left a phone on a plain screen for longer
+  function firstLoadReady(container, { opening: covering = false } = {}) {
+    const loaded = covering || document.readyState === "complete" ? null : new Promise((r) => addEventListener("load", r, { once: true }));
+    const covers = covering ? [] : [...container.querySelectorAll(".hero img, .book-hero img, .hero-xs img")].map((img) => img.decode().catch(() => {}));
     const ready = Promise.all([document.fonts?.ready, loaded, ...covers]);
     const enough = new Promise((r) => setTimeout(r, 1200)); // a slow network never holds the opening up for long
     return Promise.race([ready, enough])
@@ -378,9 +415,6 @@ import { opening } from "./opening.js";
     turn = null;
     hideSnake();
     const play = pageIntro(container, { bringBooks: false });
-    // the text comes in as usual; the section itself stays put, so that the book has a still place to land
-    const small = container.querySelector("[data-intro-page]");
-    if (small) gsap.set(small, { y: 0, opacity: 1 });
     const visual = container.querySelector(".book-hero__visual");
     const float = visual?.querySelector(".book-hero__float");
     const solid = visual?.querySelector(".book3d");
@@ -435,7 +469,11 @@ import { opening } from "./opening.js";
       keyframes: { "15%": { strokeWidth: "8%" }, "90%": { drawSVG: "0% 100%" }, "100%": { strokeWidth: COVER } },
       duration: 1.25,
     }, 0);
+    // the book stays where it appears: the next page can be a scrollbar wider (the reader), which would nudge it over
+    transitionLogo.style.left = `${(transition.clientWidth - transitionLogo.offsetWidth) / 2}px`;
+    transitionLogo.style.position = "absolute";
     showLogo(tl, 0, 0.5);
+    tl.call(() => root.classList.add("is-curtain"), null, 0.8); // by now the squiggle has all but covered the screen
     // If the next page is slow or its request fails, Barba gives up and loads it in full. That page then starts covered,
     // book showing (the boot script in Base.astro), instead of a blank screen and then the book again.
     try { sessionStorage.setItem("bookshelf:covered", String(Date.now())); } catch { /* no storage */ }
@@ -549,94 +587,6 @@ import { opening } from "./opening.js";
     return () => { hero.removeEventListener("pointermove", move); unnudge(); };
   }
 
-  // Letters in buttons dip and spring back on hover
-  function waveButtons(scope) {
-    const cleanups = [];
-    // On a touch screen, which cannot point, the same plays when a button is pressed, and once when the page comes to
-    // rest with it fully in view (so it is seen at all). Played as it came into view, mid-flick, it took a phone's
-    // frames from the scroll.
-    const touch = !finePointer.matches;
-    const plays = new Map();
-    const seen = touch ? new IntersectionObserver((entries) => entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      whenStill(() => {
-        const box = entry.target.getBoundingClientRect();
-        if (!entry.target.isConnected || box.top < 0 || box.bottom > innerHeight) return; // scrolled past: next time
-        seen.unobserve(entry.target);
-        plays.get(entry.target)?.();
-      }, Infinity);
-    }), { threshold: 1 }) : null;
-    // and its letters are split as it nears the screen, between flicks, not as it plays: splitting mid-scroll cost a
-    // phone two frames
-    const preps = new Map();
-    const near = touch ? new IntersectionObserver((entries) => entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      near.unobserve(entry.target);
-      const prep = preps.get(entry.target);
-      if (prep) whenStill(prep);
-    }), { rootMargin: "0px 0px 100% 0px" }) : null;
-    scope.querySelectorAll("[data-button-text], [data-button-alt-text]").forEach((text) => {
-      if (text.dataset.waved || reducedMotion()) return;
-      text.dataset.waved = "true";
-      // The letters are split the first time the button is pointed at, when it is surely on screen: split while hidden
-      // (a sign-in step not shown yet, Sign in once signed in), the spaces between words landed in the wrong places
-      let tl = null;
-      let parts = null;
-      const ready = () => {
-        if (tl) return tl;
-        parts = split(text, { type: "chars", charsClass: "split-char" });
-        gsap.set(parts.chars, { display: "inline-block", transformOrigin: "center center" });
-        tl = gsap.timeline({ paused: true }).to(parts.chars, {
-          keyframes: {
-            "0%": { yPercent: 0, scaleY: 1, rotate: 0 },
-            "20%": { yPercent: 55, scaleY: 0.3, rotate: 17, ease: "power2.in" },
-            "100%": { yPercent: 0, scaleY: 1, rotate: 0, ease: "elastic.out(1, 0.4)" },
-          },
-          duration: 0.725, stagger: { amount: 0.225 },
-        });
-        return tl;
-      };
-      const hover = text.closest("a, button");
-      const enter = () => ready().restart();
-      const leave = () => {
-        if (!tl) return;
-        tl.pause();
-        gsap.to(parts.chars, { yPercent: 0, scaleY: 1, rotate: 0, duration: 0.2, ease: "power2.out", overwrite: "auto" });
-      };
-      if (touch) {
-        let done = 0;
-        const play = () => {
-          ready().restart();
-          hover.classList.add("is--play");
-          clearTimeout(done);
-          done = setTimeout(() => hover.classList.remove("is--play"), 650);
-        };
-        plays.set(hover, play);
-        seen.observe(hover);
-        preps.set(hover, () => { if (hover.isConnected && hover.getClientRects().length) ready(); });
-        near.observe(hover);
-        hover.addEventListener("pointerdown", play);
-        cleanups.push(() => {
-          hover.removeEventListener("pointerdown", play);
-          clearTimeout(done);
-          hover.classList.remove("is--play");
-          delete text.dataset.waved;
-        });
-        return;
-      }
-      const focusIn = () => { if (hover.matches(":focus-visible")) ready().restart(); };
-      hover.addEventListener("mouseenter", enter);
-      hover.addEventListener("mouseleave", leave);
-      hover.addEventListener("focusin", focusIn);
-      cleanups.push(() => {
-        hover.removeEventListener("mouseenter", enter);
-        hover.removeEventListener("mouseleave", leave);
-        hover.removeEventListener("focusin", focusIn);
-        delete text.dataset.waved;
-      });
-    });
-    return () => { seen?.disconnect(); near?.disconnect(); cleanups.forEach((fn) => fn()); };
-  }
 
   // Cards below the screen wait, lowered and clear, and rise into place as they come into view. The browser does the
   // work (an IntersectionObserver and a CSS transition) instead of one scroll trigger per card: with 144 cards, setting
@@ -712,6 +662,7 @@ import { opening } from "./opening.js";
 
   function handwrittenInView(page) {
     page.querySelectorAll("[data-handwritten-text-inview]").forEach((note) => whenNear(note, () => {
+      if (alreadySeen(note)) return;
       const parts = scribbleIn(note);
       gsap.to(parts.chars, { ...scribbleTo, onComplete: () => parts.revert(), scrollTrigger: { trigger: note, start: "top 95%" } });
     }));
@@ -820,6 +771,28 @@ import { opening } from "./opening.js";
     });
   }
 
+  // With less motion the shelves simply scroll, and their arrows move them most of a screen at a time
+  function plainShelves(page) {
+    page.querySelectorAll("[data-books-slider]").forEach((section) => {
+      const viewport = section.querySelector("[data-books-slider-viewport]");
+      const buttons = [...section.querySelectorAll("[data-books-slider-controls] button")];
+      buttons.forEach((button, i) => {
+        button.addEventListener("click", () => viewport.scrollBy({ left: (i ? 0.8 : -0.8) * viewport.clientWidth }));
+      });
+      const ends = () => {
+        const most = viewport.scrollWidth - viewport.clientWidth;
+        section.querySelector("[data-books-slider-controls]")?.toggleAttribute("hidden", most < 4);
+        buttons.forEach((button, i) => {
+          const at = i ? viewport.scrollLeft >= most - 4 : viewport.scrollLeft <= 4;
+          button.classList.toggle("is--disabled", at);
+          button.setAttribute("aria-disabled", String(at));
+        });
+      };
+      viewport.addEventListener("scroll", ends, { passive: true });
+      ends();
+    });
+  }
+
   // How it works: cards fly up into a messy fan; the one under the pointer straightens and the rest make room
   function fannedCards(page) {
     const container = page.querySelector("[data-call-out]");
@@ -884,6 +857,14 @@ import { opening } from "./opening.js";
     const depth = parseFloat(getComputedStyle(book).getPropertyValue("--d")) * parseFloat(getComputedStyle(book).fontSize) || 50;
     const width = book.offsetWidth;
 
+    // A keyboard reaching one of the buttons before they have appeared is taken to the end, where they are
+    const reveal = (event) => {
+      if (!event.target.matches(":focus-visible")) return;
+      const end = section.getBoundingClientRect().bottom + window.scrollY - innerHeight;
+      if (window.scrollY < end - 4) { if (lenis) lenis.scrollTo(end, { immediate: true }); else window.scrollTo(0, end); }
+    };
+    section.addEventListener("focusin", reveal);
+    pageCleanups.push(() => section.removeEventListener("focusin", reveal));
     gsap.set(cover, { z: depth / 2, transformOrigin: "left center" });
     gsap.set(leaves, { z: (i) => depth / 2 - 3 + i, transformOrigin: "left center" });
     gsap.set(book, { rotationX: 50, rotationZ: -24, scale: 0.72, y: "30vh", x: 0 });
@@ -1116,13 +1097,50 @@ import { opening } from "./opening.js";
     page.querySelectorAll("[data-benefits]").forEach((section) => {
       const items = section.querySelectorAll("[data-benefits-item]");
       gsap.fromTo(items, { rotation: () => gsap.utils.random(-33, 33), scale: 0 },
-        { rotation: 0, scale: 1, ease: ELASTIC_SOFT, duration: 0.85, stagger: 0.072,
+        { rotation: (i, item) => (parseFloat(item.style.getPropertyValue("--r")) || 0) / (desktop.matches ? 1 : 2), scale: 1, ease: ELASTIC_SOFT, duration: 0.85, stagger: 0.072,
           scrollTrigger: { trigger: section, start: "top 40%", once: true } });
       const ring = section.querySelector(".why__ring");
       gsap.fromTo(ring, { rotation: -60 }, { rotation: 120, ease: "none", scrollTrigger: { trigger: section, start: "top bottom", end: "bottom top", scrub: 0.5 } });
+      pageCleanups.push(playful(section, [...items]));
       const badge = section.querySelector("[data-badge-spin]");
       gsap.from(badge, { scale: 0.4, rotate: -40, opacity: 0, duration: 1, ease: ELASTIC_SOFT, scrollTrigger: { trigger: section, start: "top 70%", once: true } });
     });
+  }
+
+  // The stickers on Why the Bookshelf shy away from a mouse that comes near, leaning as they go, and settle back once it
+  // has passed. A tap, or a click, sets one wobbling
+  function playful(section, items) {
+    if (reducedMotion()) return () => {};
+    const slant = (item) => (parseFloat(item.style.getPropertyValue("--r")) || 0) / (desktop.matches ? 1 : 2);
+    const off = new AbortController();
+    const listen = (target, type, run) => target.addEventListener(type, run, { signal: off.signal, passive: true });
+    items.forEach((item) => listen(item, "pointerdown", () => {
+      gsap.fromTo(item, { rotation: slant(item) + (slant(item) < 0 ? 14 : -14) }, { rotation: slant(item), duration: 1.1, ease: "elastic.out(1, 0.35)", overwrite: "auto" });
+    }));
+    if (!finePointer.matches) return () => off.abort();
+    const REACH = 170; // how near the mouse has to come, and how far a sticker gets out of its way
+    const SHY = 46;
+    const move = (item, to) => gsap.to(item, { ...to, duration: 0.7, ease: "power3.out", overwrite: "auto" });
+    const moved = new Set();
+    const rest = (item) => {
+      if (!moved.delete(item)) return;
+      gsap.to(item, { x: 0, y: 0, rotation: slant(item), duration: 1.1, ease: "elastic.out(1, 0.45)", overwrite: "auto" });
+    };
+    listen(section, "pointermove", (event) => {
+      items.forEach((item) => {
+        const box = item.getBoundingClientRect();
+        // where it rests: where it is now, less how far it has stepped aside
+        const x = box.left + box.width / 2 - gsap.getProperty(item, "x");
+        const y = box.top + box.height / 2 - gsap.getProperty(item, "y");
+        const near = 1 - Math.hypot(Math.max(Math.abs(event.clientX - x) - box.width / 2, 0), Math.max(Math.abs(event.clientY - y) - box.height / 2, 0)) / REACH;
+        if (near <= 0 || gsap.getProperty(item, "scaleX") < 0.9) { rest(item); return; } // (not while it is still popping in)
+        const far = Math.hypot(x - event.clientX, y - event.clientY) || 1;
+        moved.add(item);
+        move(item, { x: ((x - event.clientX) / far) * SHY * near, y: ((y - event.clientY) / far) * SHY * near, rotation: slant(item) + ((x - event.clientX) / far) * 7 * near });
+      });
+    });
+    listen(section, "pointerleave", () => items.forEach(rest));
+    return () => off.abort();
   }
 
   // Questions open and close with a smooth height animation
@@ -1131,6 +1149,8 @@ import { opening } from "./opening.js";
       const summary = details.querySelector("[data-accordion-summary]");
       const content = details.querySelector("[data-accordion-content]");
       let animation = null;
+      // the box's own edges are part of its height: without them it stopped short, then jumped the last few pixels
+      const edges = () => details.offsetHeight - details.clientHeight;
       const run = (from, to, open) => {
         animation?.cancel();
         animation = details.animate({ height: [from, to] }, { duration: reducedMotion() ? 0 : 450, easing: "cubic-bezier(.32, .72, 0, 1)" });
@@ -1144,11 +1164,11 @@ import { opening } from "./opening.js";
           details.open = true;
           details.classList.add("is--active");
           details.classList.remove("is--closing");
-          requestAnimationFrame(() => run(`${details.offsetHeight}px`, `${summary.offsetHeight + content.offsetHeight}px`, true));
+          requestAnimationFrame(() => run(`${details.offsetHeight}px`, `${summary.offsetHeight + content.offsetHeight + edges()}px`, true));
         } else {
           details.classList.remove("is--active");
           details.classList.add("is--closing");
-          run(`${details.offsetHeight}px`, `${summary.offsetHeight}px`, false);
+          run(`${details.offsetHeight}px`, `${summary.offsetHeight + edges()}px`, false);
           animation.addEventListener("finish", () => details.classList.remove("is--closing"));
         }
       });
@@ -1301,7 +1321,7 @@ import { opening } from "./opening.js";
       const angle = gsap.utils.random(-160, -20) * Math.PI / 180;
       const speed = gsap.utils.random(140, 340);
       gsap.timeline({ onComplete: () => bit.remove() })
-        .set(bit, { x, y, scale: gsap.utils.random(0.6, 1.2), rotation: gsap.utils.random(-90, 90) })
+        .set(bit, { x, y, autoAlpha: 1, scale: gsap.utils.random(0.6, 1.2), rotation: gsap.utils.random(-90, 90) })
         .to(bit, { x: x + Math.cos(angle) * speed, y: y + Math.sin(angle) * speed, rotation: "+=" + gsap.utils.random(-240, 240), duration: 0.6, ease: "power3.out" })
         .to(bit, { y: "+=" + gsap.utils.random(160, 320), autoAlpha: 0, duration: gsap.utils.random(0.8, 1.3), ease: "power1.in" });
     }
@@ -1362,7 +1382,7 @@ import { opening } from "./opening.js";
           for (let i = 0; i < count; i++) {
             gsap.delayedCall(gsap.utils.random(0, 1.2), () => {
               const bit = confettiBit();
-              gsap.fromTo(bit, { x: gsap.utils.random(0, innerWidth), y: -40, rotation: gsap.utils.random(0, 360), scale: gsap.utils.random(0.6, 1.3) },
+              gsap.fromTo(bit, { x: gsap.utils.random(0, innerWidth), y: -40, autoAlpha: 1, rotation: gsap.utils.random(0, 360), scale: gsap.utils.random(0.6, 1.3) },
                 { y: innerHeight + 60, x: "+=" + gsap.utils.random(-120, 120), rotation: "+=" + gsap.utils.random(-540, 540),
                   duration: gsap.utils.random(1.6, 2.6), ease: "power1.in", onComplete: () => bit.remove() });
             });
@@ -1457,6 +1477,7 @@ import { opening } from "./opening.js";
   // Sections pop up a little as they arrive
   function sectionEntrances(page) {
     page.querySelectorAll(".books__title, .flow__title, .faq__title, .favs__title, .spotlight__title, .gift__title, .faqs__title, .shelf__name, .mine__title, .guide__title, .lines__title").forEach((title) => whenNear(title, () => {
+      if (alreadySeen(title)) return;
       const tl = gsap.timeline({ scrollTrigger: { trigger: title, start: "top 88%", once: true } });
       stretchWords(tl, title, 0);
     }));
@@ -1464,14 +1485,13 @@ import { opening } from "./opening.js";
 
   // All books: search; fiction or non-fiction; a genre or a collection (From India); mood and length. Every choice is
   // kept in the address, so Back, a reload or a shared link shows the same books.
-  /* All books. The page holds only the first cards; the whole shelf comes as catalogue.json (every book in brief, with what a
-     card shows already worked out) once a choice, a search or the scrolling needs it, and the cards are built from it a batch
-     at a time as the end of the list comes near. Search, the filters and the sorting work on all of it, so the page stays the
-     same size however many books there are on the shelf. */
-  const SHELF_BATCH = 48;
+  /* All books. The page holds only the first page of cards; the whole shelf comes as catalogue.json (every book in brief,
+     with what a card shows already worked out) once a choice, a search or the pager needs it. Search, the filters and the
+     sorting work on all of it, and one page of the result is shown at a time, so the page stays the same size (and scrolls
+     as smoothly) however many books there are on the shelf. */
+  const PER_PAGE = 24;
   let shelfData = null; // catalogue.json, once it has come (kept as the pages change, for coming back to the list)
   let shelfLoading = null;
-  let shelfWas = { query: "", shown: 0 }; // how far down the list you were when you left it
   const shelfNeed = () => (shelfLoading ||= fetch("catalogue.json")
     .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
     .then((json) => {
@@ -1497,7 +1517,7 @@ import { opening } from "./opening.js";
   const shelfCard = (b) => {
     const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     const tag = (g) => { const c = shelfData.tag[g] || "white"; return c === b.colour ? "white" : c; };
-    const srcset = [360, 720].map((w) => `image/covers/${b.id}-${w}.webp ${w}w`).join(", ");
+    const srcset = [360, 720].map((w) => `image/covers/${b.id}-${w}.webp?v=${__COVERS__} ${w}w`).join(", ");
     const el = document.createElement("article");
     el.className = "book-card";
     el.id = `book-${b.id}`;
@@ -1507,9 +1527,9 @@ import { opening } from "./opening.js";
       search: b.search, genres: b.genreKeys.join(" "), bookKind: b.kind ? "nonfiction" : "fiction", moods: b.moodKeys.join(" "),
       collections: b.collections.join(" "), minutes: b.minutes, rank: b.rank, words: b.words, title: b.sortTitle, booksSliderItem: "",
     });
-    el.innerHTML = ` <div class="book-card__cover"><img src="image/covers/${b.id}-360.webp" srcset="${srcset}" sizes="(max-width: 767px) 80vw, (max-width: 991px) 40vw, 20em" width="360" height="540" alt="${esc(`${b.title} by ${b.author}, book cover`)}" data-age="${b.age}" loading="lazy" decoding="async"></div> `
-      + `<ul class="tags" aria-label="Genres">${b.genres.map((g) => `<li class="tag" style="--tag:var(--${tag(g)})">${esc(g)}</li>`).join("")}</ul> `
-      + `<h3 class="book-card__title" style="--fit:${b.fit}"><a class="book-card__link" href="book-${b.id}" draggable="false">${esc(b.title)}</a></h3> `
+    el.innerHTML = ` <div class="book-card__cover"><img src="image/covers/${b.id}-360.webp?v=${__COVERS__}" srcset="${srcset}" sizes="(max-width: 767px) 80vw, (max-width: 991px) 40vw, 20em" width="360" height="540" alt="${esc(`${b.title} by ${b.author}, book cover`)}" data-age="${b.age}" loading="lazy" decoding="async"></div> `
+      + `<ul class="tags" aria-label="Genres">${b.genres.map((g, i) => `<li class="tag" data-genre="${b.genreKeys[i]}" style="--tag:var(--${tag(g)})">${esc(g)}</li>`).join("")}</ul> `
+      + `<h3 class="book-card__title${b.title.length > 22 ? " is--long" : ""}" style="--fit:${b.fit}"><a class="book-card__link" href="book-${b.id}" draggable="false">${esc(b.title)}</a></h3> `
       + `<p class="book-card__author">${esc(b.author)}</p> `
       + `<p class="book-card__time"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg><span><span class="sr-only">Reading time: </span>${esc(b.time)}</span></p> `
       + `<p class="book-card__hook">${esc(b.abstract)}</p> `
@@ -1529,9 +1549,96 @@ import { opening } from "./opening.js";
     const clear = rootEl.querySelector("[data-clear-filters]");
     const grid = rootEl.querySelector("[data-search-grid]");
     const more = rootEl.querySelector("[data-search-more]");
+    const pager = rootEl.querySelector("[data-pager]");
+    const theEnd = rootEl.querySelector("[data-search-end]");
     const sorter = rootEl.querySelector("[data-sort]");
     const status = rootEl.querySelector("[data-search-status]");
     const empty = rootEl.querySelector("[data-search-empty]");
+    const panel = rootEl.querySelector("[data-filters]");
+    const toggle = rootEl.querySelector("[data-filters-toggle]");
+    const countBadge = rootEl.querySelector("[data-filters-count]");
+    const picked = rootEl.querySelector("[data-picked-filters]");
+    const pickedList = rootEl.querySelector("[data-picked-list]");
+    const EASE = "cubic-bezier(.32, .72, 0, 1)";
+    const POP = "cubic-bezier(.34, 1.56, .64, 1)";
+    const moves = (el) => !reducedMotion() && Boolean(el?.animate);
+    const popIn = (el, delay = 0) => {
+      if (moves(el)) el.animate([{ opacity: 0, scale: 0.7, translate: "0 -.5em" }, { opacity: 1, scale: 1, translate: "0 0" }], { duration: 380, delay, easing: POP, fill: "backwards" });
+    };
+
+    // A choice can put some genres away or bring others back. The ones that stay glide to their new places, new ones pop
+    // in, those leaving shrink away where they were, and the panel grows or shrinks to suit
+    const rearrange = (change) => {
+      if (!panel.classList.contains("is--open") || folding || !moves(panel)) { change(); return; }
+      const shownChips = () => chips.filter((chip) => !chip.parentElement.hidden);
+      const height = panel.offsetHeight;
+      const before = new Map(shownChips().map((chip) => [chip, chip.getBoundingClientRect()]));
+      const origin = panel.getBoundingClientRect();
+      change();
+      const now = new Set(shownChips());
+      const moved = panel.getBoundingClientRect();
+      now.forEach((chip) => {
+        const was = before.get(chip);
+        if (!was) { popIn(chip, 80); return; }
+        const is = chip.getBoundingClientRect();
+        const dx = was.left - origin.left - (is.left - moved.left);
+        const dy = was.top - origin.top - (is.top - moved.top);
+        if (dx || dy) chip.animate([{ translate: `${dx}px ${dy}px` }, { translate: "0 0" }], { duration: 420, easing: EASE });
+      });
+      before.forEach((box, chip) => {
+        if (now.has(chip)) return;
+        const ghost = chip.cloneNode(true);
+        ghost.removeAttribute("data-genre");
+        ghost.removeAttribute("data-collection");
+        ghost.setAttribute("aria-hidden", "true");
+        ghost.tabIndex = -1;
+        ghost.style.cssText = `position:absolute;margin:0;pointer-events:none;left:${box.left - origin.left}px;top:${box.top - origin.top}px;width:${box.width}px;height:${box.height}px`;
+        panel.append(ghost);
+        ghost.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.6 }], { duration: 220, easing: "ease-out", fill: "forwards" }).onfinish = () => ghost.remove();
+      });
+      const after = panel.offsetHeight;
+      if (after !== height) {
+        panel.style.overflow = "clip";
+        panel.animate([{ height: `${height}px` }, { height: `${after}px` }], { duration: 420, easing: EASE }).onfinish = () => { panel.style.overflow = ""; };
+      }
+    };
+
+    // The panel unfolds and folds away, pushing the books down and letting them back up
+    let folding = null;
+    const openFilters = (open) => {
+      if (open === (toggle.getAttribute("aria-expanded") === "true")) return;
+      toggle.setAttribute("aria-expanded", String(open));
+      // the button pulls in and springs back, and what is in the panel arrives a piece at a time
+      if (moves(toggle)) toggle.animate([{ scale: 1 }, { scale: 0.88, offset: 0.3 }, { scale: 1.06, offset: 0.65 }, { scale: 1 }], { duration: 450, easing: "ease-out" });
+      if (open) requestAnimationFrame(() => panel.querySelectorAll(".kinds, .chips li:not([hidden]) .chip, .sorter > *, .filters__done").forEach((el, i) => popIn(el, 60 + i * 14)));
+      const settle = () => {
+        folding = null;
+        panel.classList.toggle("is--open", open);
+        panel.style.overflow = "";
+        lenis?.resize();
+        ScrollTrigger.refresh();
+      };
+      if (reducedMotion() || !panel.animate) { settle(); return; }
+      // the size it has now (part of the way, if it is still moving), and the size it has at rest
+      const size = () => {
+        const s = getComputedStyle(panel);
+        return { height: s.height, paddingTop: s.paddingTop, paddingBottom: s.paddingBottom, marginTop: s.marginTop, opacity: s.opacity };
+      };
+      const shut = { height: "0px", paddingTop: "0px", paddingBottom: "0px", marginTop: "0px", opacity: 0 };
+      const from = panel.classList.contains("is--open") ? size() : shut;
+      folding?.cancel();
+      panel.classList.add("is--open");
+      panel.style.overflow = "clip";
+      folding = panel.animate([from, open ? size() : shut], { duration: 420, easing: "cubic-bezier(.32, .72, 0, 1)", fill: "forwards" });
+      const done = folding;
+      done.onfinish = () => { settle(); done.cancel(); };
+    };
+    toggle.addEventListener("click", () => openFilters(toggle.getAttribute("aria-expanded") !== "true"));
+    rootEl.querySelector("[data-filters-done]").addEventListener("click", () => { openFilters(false); toggle.focus(); });
+    panel.addEventListener("keydown", (event) => {
+      // (Escape in an open drop-down list only closes the list)
+      if (event.key === "Escape" && !event.target.closest("select")) { openFilters(false); toggle.focus(); }
+    });
     const LENGTHS = { short: [0, 180], medium: [180, 480], long: [480, Infinity] };
     const params = new URLSearchParams(location.search);
     const pick = (value, allowed) => (allowed.includes(value) ? value : "");
@@ -1542,6 +1649,7 @@ import { opening } from "./opening.js";
       mood: pick(params.get("mood"), [...(moodSelect?.options || [])].map((o) => o.value).filter(Boolean)),
       length: pick(params.get("length"), Object.keys(LENGTHS)),
       age: pick(params.get("age"), ["0", "10", "13"]),
+      page: Math.max(1, Math.floor(Number(params.get("page"))) || 1),
     };
     // a genre belongs to one kind: choosing it shows that kind, and a kind hides the other kind's genres
     const genreChip = () => chips.find((c) => c.dataset.genre && c.dataset.genre === state.genre);
@@ -1566,12 +1674,45 @@ import { opening } from "./opening.js";
       ["kind", "genre", "collection", "mood", "length", "age"].forEach((key) => {
         if (state[key]) url.searchParams.set(key, state[key]); else url.searchParams.delete(key);
       });
+      if (state.page > 1) url.searchParams.set("page", state.page); else url.searchParams.delete("page");
       history.replaceState(history.state, "", url);
     };
 
-    let refreshing = 0;
+    // each choice made, as a tag that takes it away again: seen with the filters closed
+    const tags = () => {
+      const text = (select) => select?.selectedOptions[0]?.textContent;
+      const chosen = [
+        ["kind", state.kind && !state.genre ? (state.kind === "fiction" ? "Fiction" : "Non-fiction") : ""],
+        ["genre", state.genre ? genreChip()?.textContent : ""],
+        ["collection", state.collection ? chips.find((c) => c.dataset.collection === state.collection)?.textContent : ""],
+        ["mood", state.mood ? text(moodSelect) : ""],
+        ["length", state.length ? text(lengthSelect) : ""],
+        ["age", state.age ? text(ageSelect) : ""],
+      ].filter(([, label]) => label);
+      const had = new Set([...pickedList.querySelectorAll("span")].map((span) => span.textContent));
+      pickedList.replaceChildren(...chosen.map(([key, label]) => {
+        const item = document.createElement("li");
+        const button = Object.assign(document.createElement("button"), { type: "button", className: "picked-filters__tag" });
+        button.setAttribute("aria-label", `Remove filter: ${label}`);
+        button.innerHTML = `<span></span><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>`;
+        button.firstChild.textContent = label;
+        button.addEventListener("click", () => {
+          state[key] = "";
+          if (key === "genre") state.kind = ""; // a genre brought its kind with it, and takes it away
+          change();
+          toggle.focus();
+        });
+        item.append(button);
+        if (!had.has(label)) requestAnimationFrame(() => popIn(button));
+        return item;
+      }));
+      if (countBadge.textContent !== String(chosen.length) && chosen.length) requestAnimationFrame(() => popIn(countBadge));
+      countBadge.textContent = String(chosen.length);
+      countBadge.hidden = !chosen.length;
+      picked.hidden = !chosen.length && !words().length;
+    };
+
     let matches = []; // the books for the choices made, in the order chosen
-    let shown = grid.querySelectorAll(".book-card").length; // how many of them are in the grid (at first, the page's own)
     const words = () => input.value.trim().toLowerCase().normalize("NFD").replace(/\p{Mn}/gu, "").split(/\s+/).filter(Boolean);
     // (Kids mode leaves some books out: the page's own cards are not the list, and its count is not the count)
     const choosing = () => Boolean(state.kind || state.genre || state.collection || state.mood || state.length || state.age || words().length || sortKey() !== "rank"
@@ -1588,41 +1729,133 @@ import { opening } from "./opening.js";
         && window.BookshelfKids.allows(b.age)
         && b.minutes >= least && b.minutes < most).sort(orders[sortKey()]);
     };
-    // The next batch of cards, rising in as they come into view
-    const append = (count = SHELF_BATCH) => {
-      const made = matches.slice(shown, shown + count).map(shelfCard);
-      if (!made.length) return made;
-      grid.append(...made);
+    const lastPage = () => Math.max(1, Math.ceil(matches.length / PER_PAGE));
+    // the pages to go to: the first, the last, and the ones either side of this one (a gap of one is just filled in)
+    // where each thing on the bar is, to move it from there once the bar is drawn again
+    const spots = () => new Map([...pager.querySelectorAll("[data-page]")].map((a) => [a.getAttribute("aria-label") || a.dataset.page, a.getBoundingClientRect()]));
+    const drawPager = () => {
+      const had = spots(), origin = pager.getBoundingClientRect();
+      const marked = pager.querySelector("[aria-current]")?.getBoundingClientRect();
+      const last = lastPage(), at = state.page;
+      const near = [...new Set([1, at - 1, at, at + 1, last])].filter((n) => n >= 1 && n <= last).sort((a, b) => a - b);
+      const link = (n, text, name) => {
+        const url = new URL(location.href);
+        if (n > 1) url.searchParams.set("page", n); else url.searchParams.delete("page");
+        const a = Object.assign(document.createElement("a"), { className: "pager__link", href: url.href, textContent: text });
+        a.dataset.page = n;
+        if (name) a.setAttribute("aria-label", name);
+        if (n === at && !name) a.setAttribute("aria-current", "page");
+        return a;
+      };
+      const items = [];
+      if (at > 1) items.push(Object.assign(link(at - 1, "← Previous", "Previous page"), { rel: "prev" }));
+      near.forEach((n, i) => {
+        const gap = i ? n - near[i - 1] : 1;
+        if (gap === 2) items.push(link(n - 1, String(n - 1)));
+        else if (gap > 2) items.push(Object.assign(document.createElement("span"), { className: "pager__gap", textContent: "…" }));
+        items.push(link(n, String(n)));
+      });
+      if (at < last) items.push(Object.assign(link(at + 1, "Next →", "Next page"), { rel: "next" }));
+      const mark = Object.assign(document.createElement("span"), { className: "pager__mark" });
+      mark.setAttribute("aria-hidden", "true");
+      pager.replaceChildren(mark, ...items);
+      pager.hidden = last < 2;
+      theEnd.hidden = at < last || choosing(); // the end of the whole shelf, not of a search
+      const current = pager.querySelector("[aria-current]");
+      if (!current) return;
+      mark.style.cssText = `left:${current.offsetLeft}px;top:${current.offsetTop}px;width:${current.offsetWidth}px;height:${current.offsetHeight}px`;
+      pager.classList.toggle("is--moving", Boolean(marked) && moves(pager));
+      if (!marked || !moves(pager)) return;
+      const now = pager.getBoundingClientRect(), to = current.getBoundingClientRect(), slide = { duration: 420, easing: EASE };
+      mark.animate([{ translate: `${marked.left - origin.left - (to.left - now.left)}px ${marked.top - origin.top - (to.top - now.top)}px` }, { translate: "0 0" }], slide)
+        .onfinish = () => pager.classList.remove("is--moving");
+      pager.querySelectorAll("[data-page]").forEach((a) => {
+        const was = had.get(a.getAttribute("aria-label") || a.dataset.page);
+        if (!was) { popIn(a); return; }
+        const is = a.getBoundingClientRect();
+        const dx = was.left - origin.left - (is.left - now.left), dy = was.top - origin.top - (is.top - now.top);
+        if (dx || dy) a.animate([{ translate: `${dx}px ${dy}px` }, { translate: "0 0" }], slide);
+      });
+    };
+    let stopRise = null;
+    const drawBooks = () => {
+      const made = matches.slice((state.page - 1) * PER_PAGE, state.page * PER_PAGE).map(shelfCard);
+      stopRise?.();
+      grid.replaceChildren(...made);
       fetchAhead(made);
-      shown += made.length;
-      const stop = riseIn(made);
-      if (stop) stops.push(stop);
+      stopRise = riseIn(made);
       return made;
     };
-    // while the end of the list is within reach, the next batch is built
-    const fill = () => {
-      if (!shelfData || shown >= matches.length) { more.hidden = Boolean(shelfData); return; }
-      more.hidden = false;
-      // (a page that is still being slid in has no layout yet: its marker would be at 0, and the whole shelf would be built)
-      const rects = more.getClientRects();
-      if (rects.length && rects[0].top < innerHeight + 1800) {
-        append();
-        if (shown < matches.length) requestAnimationFrame(fill); else more.hidden = true;
-        // the page is longer: what is measured from its end (the footer's effects) is measured again, once it is still
-        clearTimeout(refreshing);
-        refreshing = setTimeout(() => whenStill(() => ScrollTrigger.refresh()), 250);
-      }
+    const say = () => {
+      const count = matches.length, pages = lastPage() > 1 ? ` Page ${state.page} of ${lastPage()}.` : "";
+      return (words) => { status.textContent = (words || `Showing all ${count} books.`) + pages; };
     };
+    // the page is a different length: what is measured from its end (the footer's effects) is measured again
+    const measure = () => { lenis?.resize(); ScrollTrigger.refresh(); };
+    // Turning to another page of books, all at once so nothing waits: the mark slides along the bar and the books sink
+    // away, then the page glides up to the top of the list while the new books rise into place. Their covers are asked
+    // for the moment you click. The list keeps its height until the glide ends, so a short last page doesn't jolt it
+    let turning = false;
+    const turnTo = async (n) => {
+      if (turning || n === state.page) return;
+      turning = true;
+      const smooth = moves(grid);
+      state.page = n;
+      keep();
+      const made = matches.slice((n - 1) * PER_PAGE, n * PER_PAGE).map(shelfCard);
+      made.slice(0, 8).forEach((card) => { const img = card.querySelector("img"); img.loading = "eager"; img.decode().catch(() => {}); });
+      grid.style.minHeight = `${grid.offsetHeight}px`;
+      // on the bar as it is, the dark mark hops to the number chosen; then the numbers shift along to their new places
+      const mark = pager.querySelector(".pager__mark"), from = pager.querySelector("[aria-current]"), to = pager.querySelector(`[data-page="${n}"]:not([aria-label])`);
+      if (smooth && mark && from && to) {
+        const hop = { duration: 260, easing: EASE, fill: "forwards" }, ink = "#141414", lit = getComputedStyle(from).color;
+        mark.style.cssText = `left:${from.offsetLeft}px;top:${from.offsetTop}px;width:${from.offsetWidth}px;height:${from.offsetHeight}px`;
+        pager.classList.add("is--moving");
+        mark.animate([{ translate: "0 0", width: `${from.offsetWidth}px` }, { translate: `${to.offsetLeft - mark.offsetLeft}px ${to.offsetTop - mark.offsetTop}px`, width: `${to.offsetWidth}px` }], hop);
+        from.removeAttribute("aria-current");
+        to.setAttribute("aria-current", "page");
+        from.animate([{ color: lit }, { color: lit, offset: 0.4 }, { color: ink }], hop);
+        to.animate([{ color: ink }, { color: ink, offset: 0.4 }, { color: lit }], hop);
+      }
+      const leaving = smooth ? grid.animate([{ opacity: 1, translate: "0 0" }, { opacity: 0, translate: "0 2em" }], { duration: 260, easing: "ease-in", fill: "forwards" }) : null;
+      await leaving?.finished.catch(() => {});
+      if (stopped) return;
+      drawPager();
+      stopRise?.();
+      grid.replaceChildren(...made);
+      fetchAhead(made);
+      say()(status.textContent.replace(/ Page \d+ of \d+\.$/, ""));
+      leaving?.cancel();
+      if (smooth) made.forEach((card, i) => card.animate([{ opacity: 0, translate: "0 3em" }, { opacity: 1, translate: "0 0" }],
+        { duration: 600, delay: 350 + Math.min(i, 8) * 55, easing: EASE, fill: "backwards" }));
+      const settle = () => {
+        if (!turning) return;
+        turning = false;
+        grid.style.minHeight = "";
+        measure();
+      };
+      grid.querySelector("a")?.focus({ preventScroll: true });
+      // (easing in as well as out: a long way up, started at full speed, read as a jump)
+      scrollToTarget(status, !smooth, { duration: 1.1, easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2), onComplete: settle });
+      setTimeout(settle, smooth ? 1400 : 0);
+    };
+    pager.addEventListener("click", (event) => {
+      const link = event.target.closest("[data-page]");
+      if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      event.stopPropagation(); // not a page change for the transitions
+      turnTo(Number(link.dataset.page));
+    });
     const apply = (animate = true) => {
       matches = matching();
-      grid.replaceChildren();
-      shown = 0;
-      const made = append();
+      state.page = Math.min(state.page, lastPage());
+      const made = drawBooks();
+      drawPager();
       kinds.forEach((k) => k.setAttribute("aria-pressed", String(k.dataset.kind === state.kind)));
-      chips.forEach((c) => {
+      rearrange(() => chips.forEach((c) => {
         c.parentElement.hidden = Boolean(state.kind && c.dataset.chipKind && c.dataset.chipKind !== state.kind);
         c.setAttribute("aria-pressed", String(c.dataset.genre ? c.dataset.genre === state.genre : c.dataset.collection === state.collection));
-      });
+      }));
       if (moodSelect) moodSelect.value = state.mood;
       if (ageSelect) ageSelect.value = state.age;
       if (lengthSelect) lengthSelect.value = state.length;
@@ -1637,19 +1870,17 @@ import { opening } from "./opening.js";
         state.length ? label(lengthSelect) : "",
         state.age ? label(ageSelect) : "",
       ].filter(Boolean);
-      status.textContent = !what.length ? `Showing all ${count} books.`
-        : `${count} ${count === 1 ? "book matches" : "books match"}: ${what.join(", ")}.`;
+      say()(what.length ? `${count} ${count === 1 ? "book matches" : "books match"}: ${what.join(", ")}.` : "");
       empty.hidden = count > 0;
       clear.hidden = !(state.kind || state.genre || state.collection || state.mood || state.length || state.age || words().length);
+      tags();
       if (animate && made.length && !reducedMotion()) {
         const first = made.slice(0, 24);
         gsap.fromTo(first, { scale: 0.6, rotate: () => gsap.utils.random(-8, 8) },
           { scale: 1, rotate: 0, duration: 0.7, ease: ELASTIC_SOFT, stagger: 0.04, clearProps: "scale,rotate" });
         gsap.fromTo(first, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power1.out", stagger: 0.04, clearProps: "opacity" });
       }
-      more.hidden = shown >= count;
-      if (animate) ScrollTrigger.refresh();
-      fill();
+      measure();
     };
     // a choice, a search or the sorting needs the whole shelf
     let stopped = false;
@@ -1660,8 +1891,10 @@ import { opening } from "./opening.js";
         status.textContent = "The books didn’t load. Check your connection and try again.";
       });
     };
-    const change = () => act(() => { keep(); apply(); });
-    input.addEventListener("input", () => act(() => { keep(); apply(); }));
+    const change = () => act(() => { state.page = 1; keep(); apply(); }); // a new choice starts from its first page
+    // (filtered once the typing pauses, not on every letter)
+    let typing = 0;
+    input.addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(change, 120); });
     rootEl.querySelector("[data-search-form]").addEventListener("submit", (event) => event.preventDefault());
     kinds.forEach((k) => k.addEventListener("click", () => {
       state.kind = k.dataset.kind;
@@ -1684,6 +1917,7 @@ import { opening } from "./opening.js";
     lengthSelect?.addEventListener("change", () => { state.length = lengthSelect.value; change(); });
     clear.addEventListener("click", () => {
       Object.keys(state).forEach((key) => { state[key] = ""; });
+      state.page = 1;
       input.value = "";
       change();
       input.focus();
@@ -1691,63 +1925,45 @@ import { opening } from "./opening.js";
     sorter?.addEventListener("change", () => {
       const url = new URL(location.href);
       if (sorter.value === "rank") url.searchParams.delete("sort"); else url.searchParams.set("sort", sorter.value);
+      url.searchParams.delete("page");
       history.replaceState(history.state, "", url);
-      act(() => apply());
+      act(() => { state.page = 1; apply(); });
     });
 
-    // The first cards are the page's own, in the shelf's order. With nothing chosen they stay; the rest of the shelf is
-    // fetched when the end of them comes near, or a control is touched, and the list carries on from them.
+    // The first page's cards are the page's own, in the shelf's order. With nothing chosen they stay; the shelf is fetched
+    // when the end of them comes near, or a control is touched, and the pager appears.
     const own = [...grid.querySelectorAll(".book-card")];
+    const elsewhere = choosing() || state.page > 1; // the page's own cards would be the wrong ones
     const startUp = () => {
       matches = matching();
       // the page's own cards are the first of the shelf in its order, unless a mode (Kids mode) leaves some of them out
-      const same = own.length <= matches.length && own.every((card, i) => card.id === `book-${matches[i].id}`);
-      if (!choosing() && same) {
-        shown = own.length;
-        more.hidden = shown >= matches.length;
-        // coming back to the list from a book, as far down as you were (the scrolling is put back after the page is built)
-        const back = shelfWas.query === location.search && shelfWas.shown > shown && scrollMemory.has(location.href);
-        if (back) append(Math.min(shelfWas.shown, 600) - shown);
-        status.textContent = `Showing all ${matches.length} books.`;
-        fill();
+      const same = own.every((card, i) => card.id === `book-${matches[i]?.id}`);
+      if (!choosing() && state.page === 1 && same) {
+        drawPager();
+        say()();
+        measure();
       } else apply(false);
     };
-    if (choosing()) { // the page's own cards would be the wrong ones
+    if (elsewhere) {
       grid.replaceChildren();
       status.textContent = "Finding the books…";
-    }
+    } else stopRise = riseIn(own);
     const idle = () => {
       if (started) return Promise.resolve();
       started = true;
-      return shelfNeed().then(() => { if (!stopped) startUp(); }).catch(() => { more.hidden = true; started = false; });
+      return shelfNeed().then(() => { if (!stopped) startUp(); }).catch(() => { started = false; });
     };
-    if (choosing() || shelfData) idle();
+    if (elsewhere || shelfData) idle();
     else {
-      // fetched when the end of the page's cards comes near, or a control is touched
       const watcher = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { watcher.disconnect(); idle(); } }, { rootMargin: "1800px 0px" });
       watcher.observe(more);
       rootEl.addEventListener("pointerdown", () => { watcher.disconnect(); idle(); }, { once: true });
       rootEl.addEventListener("focusin", () => { watcher.disconnect(); idle(); }, { once: true });
       stops.push(() => watcher.disconnect());
     }
-    let scrollQueued = false;
-    const onScroll = () => {
-      if (scrollQueued || !shelfData || shown >= matches.length) return;
-      scrollQueued = true;
-      requestAnimationFrame(() => { scrollQueued = false; fill(); });
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    // Cards are added below what is on screen. With scroll anchoring the browser moves the page to keep something after them
-    // (the footer) where it was, which pinned the page to the bottom as the list grew, and built the whole shelf.
-    document.documentElement.style.overflowAnchor = "none";
-    const stopOwn = riseIn(own);
-    if (stopOwn) stops.push(stopOwn);
     pageCleanups.push(() => {
       stopped = true;
-      shelfWas = { query: location.search, shown };
-      window.removeEventListener("scroll", onScroll);
-      clearTimeout(refreshing);
-      document.documentElement.style.removeProperty("overflow-anchor");
+      stopRise?.();
       stops.forEach((stop) => stop());
     });
   }
@@ -1756,7 +1972,7 @@ import { opening } from "./opening.js";
 
   const libraryOf = () => window.BookshelfLibrary.load();
   const places = () => {
-    try { return JSON.parse(localStorage.getItem("bookshelf:reading")) || {}; } catch { return {}; }
+    try { return Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem("bookshelf:reading")) || {}).filter(([, p]) => p && typeof p === "object")); } catch { return {}; }
   };
 
   // The reader's scripts (about 320 KB) are fetched only when a book is opened, once
@@ -1813,7 +2029,7 @@ import { opening } from "./opening.js";
       const item = template.content.firstElementChild.cloneNode(true);
       const book = library[slug];
       item.querySelector("a").href = `read?book=${slug}`;
-      item.querySelector("img").src = `image/covers/${slug}-360.webp`;
+      item.querySelector("img").src = `image/covers/${slug}-360.webp?v=${__COVERS__}`;
       item.querySelector("[data-continue-title]").textContent = book.title;
       item.querySelector("[data-continue-author]").textContent = book.author;
       item.querySelector("[data-continue-percent]").textContent = `${Math.round(p.percent * 100)}% read`;
@@ -1830,7 +2046,11 @@ import { opening } from "./opening.js";
   // the list of kept books is in localStorage, and checked against the cache, which a browser may empty when space
   // runs short.
   const offlineReady = "caches" in window && "serviceWorker" in navigator && window.isSecureContext;
-  if (offlineReady) navigator.serviceWorker.register("sw.js").catch(() => {});
+  // (once the page has loaded and settled: on a slow connection its offline copies compete with the page itself)
+  if (offlineReady) {
+    const register = () => setTimeout(() => navigator.serviceWorker.register("sw.js").catch(() => {}), 1500);
+    if (document.readyState === "complete") register(); else addEventListener("load", register, { once: true });
+  }
   const KEPT = "bookshelf:offline";
   const readKept = () => { try { return JSON.parse(localStorage.getItem(KEPT)) || {}; } catch { return {}; } };
   const writeKept = (kept) => { try { localStorage.setItem(KEPT, JSON.stringify(kept)); } catch { /* not kept */ } };
@@ -1851,7 +2071,7 @@ import { opening } from "./opening.js";
       const response = await fetch(epub, { mode: "cors" });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       await books.put(epub, response);
-      await Promise.allSettled([pages.add(`book-${slug}`), images.add(`image/covers/${slug}-360.webp`)]);
+      await Promise.allSettled([pages.add(`book-${slug}`), images.add(`image/covers/${slug}-360.webp?v=${__COVERS__}`)]);
       navigator.storage?.persist?.().catch(() => {});
       writeKept({ ...readKept(), [slug]: { epub, at: Date.now() } });
     },
@@ -1962,23 +2182,100 @@ import { opening } from "./opening.js";
 
   /* ---------------- Lines from the books ---------------- */
 
+  // Home: the book of the month by the reader's own date. The page was built in one month and may be read in the next
+  // before the site is rebuilt, so the months around it come with it
+  function monthlyPick(page) {
+    const shown = page.querySelector(".spotlight[data-month]");
+    if (!shown) return;
+    const d = new Date();
+    const month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    const other = shown.dataset.month !== month && page.querySelector(`template[data-spotlight="${month}"]`);
+    if (other) shown.replaceWith(other.content.cloneNode(true));
+  }
+
   // Home: the line of the day, the same for everyone on a given day (by the reader's own date)
   function dailyLine(page) {
     const box = page.querySelector("[data-daily-line]");
     if (!box) return;
     let lines = [];
     try { lines = JSON.parse(box.querySelector("[data-daily-lines]").textContent); } catch { return; }
+    // in Kids mode, only lines from books it shows; with none, there is no line of the day
+    lines = lines.filter((line) => window.BookshelfKids.allows(line.age));
+    box.hidden = !lines.length;
     if (!lines.length) return;
-    const today = new Date();
-    const day = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000);
-    const line = lines[day % lines.length];
-    box.querySelector("[data-daily-text]").textContent = line.text;
-    const book = box.querySelector("[data-daily-book]");
-    book.textContent = line.book;
-    book.href = line.page;
-    box.querySelector("[data-daily-author]").textContent = line.author;
-    box.querySelector("[data-daily-open]").href = line.href;
-    Object.assign(box.querySelector("[data-daily-share]").dataset, { quote: line.text, quoteBook: line.book, quoteAuthor: line.author, quoteColour: line.colour });
+    const dayNow = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); };
+    let day = dayNow();
+    const text = box.querySelector("[data-daily-text]");
+    const cover = box.querySelector("[data-daily-cover]");
+    let shown = day % lines.length;
+    // the words arrive one after another, as if someone were saying them
+    const say = (line) => {
+      if (reducedMotion()) { text.textContent = line.text; return; }
+      const words = line.text.split(" ");
+      const step = Math.min(70, 1200 / words.length);
+      text.replaceChildren(...words.flatMap((word, i) => {
+        const span = Object.assign(document.createElement("span"), { className: "daily__word", textContent: word });
+        span.style.animationDelay = `${Math.round(i * step)}ms`;
+        return i ? [" ", span] : [span];
+      }));
+    };
+    const fill = (line) => {
+      const book = box.querySelector("[data-daily-book]");
+      book.textContent = line.book;
+      book.href = line.page;
+      box.querySelector("[data-daily-author]").textContent = line.author;
+      cover.href = line.page;
+      cover.querySelector("img").src = line.cover;
+      box.querySelector("[data-daily-open]").href = line.href;
+      Object.assign(box.querySelector("[data-daily-share]").dataset, { quote: line.text, quoteBook: line.book, quoteAuthor: line.author, quoteColour: line.colour });
+    };
+    text.textContent = lines[shown].text;
+    fill(lines[shown]);
+    // a page left open past midnight moves on to the new day's line
+    const turnOver = () => {
+      if (document.visibilityState !== "visible" || dayNow() === day) return;
+      day = dayNow();
+      shown = day % lines.length;
+      text.textContent = lines[shown].text;
+      text.style.opacity = "";
+      fill(lines[shown]);
+    };
+    const timer = setInterval(turnOver, 60000);
+    document.addEventListener("visibilitychange", turnOver);
+    pageCleanups.push(() => { clearInterval(timer); document.removeEventListener("visibilitychange", turnOver); });
+    // said aloud the first time it comes into view
+    if (!reducedMotion() && "IntersectionObserver" in window && box.getBoundingClientRect().top > innerHeight) {
+      text.style.opacity = "0";
+      const seen = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        seen.disconnect();
+        text.style.opacity = "";
+        say(lines[shown]);
+      }, { threshold: 0.6 });
+      seen.observe(text);
+      pageCleanups.push(() => seen.disconnect());
+    }
+  }
+
+  // The present on the home page can be opened: the bow comes undone, the book stands up straight, and there it is to
+  // read. It ties itself back up when asked
+  function giftUntie(page) {
+    const wrap = page.querySelector("[data-gift]");
+    if (!wrap) return;
+    const item = wrap.querySelector("[data-gift-item]");
+    const toggle = wrap.querySelector("[data-gift-toggle]");
+    const read = wrap.querySelector("[data-gift-read]");
+    const flip = () => {
+      const open = wrap.classList.toggle("is-open");
+      toggle.textContent = open ? "Tie it back up" : "Untie the ribbon";
+      read.classList.toggle("is-waiting", !open);
+      if (!open) return;
+      const box = item.getBoundingClientRect();
+      confettiBurst(box.left + box.width * 0.3, box.top + box.height * 0.3, 22);
+      confettiBurst(box.left + box.width * 0.7, box.top + box.height * 0.45, 22);
+    };
+    toggle.addEventListener("click", flip);
+    item.addEventListener("click", flip);
   }
 
   // Share: a picture of the line, in the book's colours, for a story or a chat. Phones offer their share sheet; elsewhere
@@ -2071,9 +2368,24 @@ import { opening } from "./opening.js";
     if (!button) return;
     const p = places()[button.dataset.readButton];
     if (!p) return;
-    const label = button.querySelector("[data-button-alt-text]");
+    const label = button.querySelector("[data-letters]");
     label.textContent = `Continue (${Math.round(p.percent * 100)}%)`;
   }
+
+  // A cover that fails to download (a dropped connection) is asked for again, twice, a little later each time: left
+  // alone it stayed a broken picture until the page was reloaded. (An image's error does not bubble: it is caught going down.)
+  document.addEventListener("error", (event) => {
+    const img = event.target;
+    if (!(img instanceof HTMLImageElement) || !img.getAttribute("src")?.startsWith("image/covers/")) return;
+    const tries = Number(img.dataset.tries || 0);
+    if (tries >= 2) return;
+    img.dataset.tries = tries + 1;
+    setTimeout(() => {
+      const { src } = img, set = img.getAttribute("srcset");
+      if (set) img.srcset = set;
+      img.src = src;
+    }, 800 * (tries + 1));
+  }, true);
 
   /* ---------------- Page lifecycle ---------------- */
 
@@ -2081,6 +2393,7 @@ import { opening } from "./opening.js";
   let pageCleanups = [];
 
   function initPage(container) {
+    monthlyPick(container);
     awaitShown();
     setCurrentNav(container.dataset.barbaNamespace);
     lostPage(container);
@@ -2092,6 +2405,7 @@ import { opening } from "./opening.js";
     window.BookshelfKids.panel(container);
     readButton(container);
     dailyLine(container);
+    giftUntie(container);
     offlineButtons(container);
     const closeYours = yourReading(container);
     if (closeYours) pageCleanups.push(closeYours);
@@ -2102,6 +2416,7 @@ import { opening } from "./opening.js";
     if (closeReader) pageCleanups.push(closeReader);
     if (reducedMotion()) {
       catalogue(container);
+      plainShelves(container);
       return;
     }
     pageContext = gsap.context(() => {
@@ -2117,7 +2432,7 @@ import { opening } from "./opening.js";
       footerParallax(container);
       catalogue(container);
       faqTopics(container);
-      [preloadImages, breathingShapes, floatingBooks, waveButtons, sliders, fannedCards, genreCovers, genreShelves, momentumHover, bookPage]
+      [preloadImages, breathingShapes, floatingBooks, sliders, fannedCards, genreCovers, genreShelves, momentumHover, bookPage]
         .forEach((fn) => { const undo = fn(container); if (undo) pageCleanups.push(undo); });
     }, container);
   }
@@ -2182,40 +2497,38 @@ import { opening } from "./opening.js";
     if (book) window.bookshelfTrack(`download/${book}`, document.title);
   });
 
-  // The footer's "copy the feed address", for a feed reader other than the two it links to
-  document.addEventListener("click", async (event) => {
-    const button = event.target.closest?.("[data-copy-feed]");
-    if (!button) return;
-    const label = button.dataset.label ||= button.textContent;
-    try {
-      await navigator.clipboard.writeText(button.dataset.copyFeed);
-      button.textContent = "copied: paste it into your reader";
-    } catch {
-      button.textContent = button.dataset.copyFeed;
-    }
-    clearTimeout(Number(button.dataset.timer));
-    button.dataset.timer = String(setTimeout(() => { button.textContent = label; }, 2600));
-  });
+  // Arriving on a page at one of its parts: the page is seen from its top first, then glides down to the part (without
+  // motion, it is simply there). Scrolling or touching before it starts leaves the page to you
+  function glideTo(target) {
+    if (!lenis) { scrollToTarget(target, true); return; }
+    const cancel = () => clearTimeout(wait);
+    const wait = setTimeout(() => {
+      removeEventListener("wheel", cancel);
+      removeEventListener("touchstart", cancel);
+      if (!target.isConnected) return;
+      lenis.resize();
+      scrollToTarget(target, false, { duration: 1.4, easing: easeBoth, lock: false });
+    }, 300);
+    addEventListener("wheel", cancel, { once: true, passive: true });
+    addEventListener("touchstart", cancel, { once: true, passive: true });
+  }
 
   function afterEnter() {
-    window.bookshelfTrack(location.pathname + location.search, document.title, false);
+    const book = new URLSearchParams(location.search).get("book");
+    window.bookshelfTrack(location.pathname + (book ? `?book=${encodeURIComponent(book)}` : ""), document.title, false);
     showPage();
     lenis?.resize();
     ScrollTrigger.refresh();
     const hash = location.hash || pendingHash;
     pendingHash = "";
     if (hash) {
-      const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      const target = document.getElementById(anchorId(hash));
       if (target) {
         if (!location.hash) history.replaceState(history.state, "", hash);
-        scrollToTarget(target, true);
-        resetHeader(lenis ? lenis.scroll : window.scrollY);
+        glideTo(target);
       }
     }
   }
-
-  waveButtons(header);
-  waveButtons(menu);
 
   // A tap on words that do nothing belongs to the page. Chrome on Android takes such a tap for itself (Touch to Search
   // picks out the word under your finger and opens a search bar), which looked as if one tap selected words. Taken
@@ -2244,8 +2557,11 @@ import { opening } from "./opening.js";
 
   if (location.hash.startsWith("#bookshelf-moved=")) import("./moved.js").then((moved) => moved.arrive()).catch(() => {});
   const first = document.querySelector("[data-barba='container']");
-  const start = () => {
+  // (with the opening, the two halves of starting up are separate tasks, so a tap or a key is answered between them;
+  // the page is still covered, so nothing is seen of it)
+  const start = async () => {
     initPage(first);
+    if (root.classList.contains("is-loading")) await new Promise((resolve) => setTimeout(resolve, 0));
     runOnce(first).then(() => afterEnter());
     document.fonts?.ready.then(() => ScrollTrigger.refresh());
     measureOnResize();

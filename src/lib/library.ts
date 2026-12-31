@@ -44,6 +44,9 @@ const AgeSchema = z.union([z.literal(0), z.literal(10), z.literal(13), z.literal
 const NoteSchema = z.enum(Object.keys(AGE_NOTES) as [keyof typeof AGE_NOTES, ...(keyof typeof AGE_NOTES)[]]);
 const AGES = entries(agesJson, z.object({ age: AgeSchema, notes: z.array(NoteSchema) }), "ages.json");
 
+// a link from the data is only ever a web address: never javascript: or data:
+const web = z.url({ protocol: /^https?$/ });
+
 const BookSchema = z.object({
   title: z.string().min(1),
   author: z.string().min(1),
@@ -53,8 +56,8 @@ const BookSchema = z.object({
   words: z.number().int().positive(),
   reading_time: z.string().min(1),
   language: z.string(),
-  standard_ebooks: z.url().nullable().optional(),
-  gutenberg: z.url().optional(),
+  standard_ebooks: web.nullable().optional(),
+  gutenberg: web.optional(),
   slug: z.string().regex(/^[a-z0-9-]+$/),
   genres: z.array(z.enum(GENRES as [string, ...string[]])).min(1),
   collections: z.array(z.string()).default([]),
@@ -63,8 +66,8 @@ const BookSchema = z.object({
   size: z.number().int().positive(),
   popularity: z.number().int().nullable(),
   opening: z.string().nullable(),
-  kindle: z.url(),
-  kobo: z.url(),
+  kindle: web,
+  kobo: web,
   // Books added by pipeline/gutenberg_feed.py carry their own moods, age and notes (worked out from Gutenberg's details, not
   // written by hand); the others have them in data/moods.json and data/ages.json
   moods: z.array(z.string()).optional(),
@@ -101,6 +104,14 @@ function entries<T>(json: Record<string, unknown>, schema: z.ZodType<T>, file: s
 export const READING_PACE = { fiction: 260, nonfiction: 238 } as const;
 
 const moods = entries(moodsJson, z.array(z.string()), "moods.json");
+// The editions' summaries lean on long dashes; on the site's own pages and cards they read as commas. (The books'
+// own text, and lines quoted from them, are left exactly as written)
+const undashed = (text: string): string => text
+  .replace(/\s*—\s*(?=[.,;:!?”’)]|$)/g, "")
+  .replace(/(^|[“‘(])\s*—\s*/g, "$1")
+  .replace(/([,;:])\s*—\s*/g, "$1 ")
+  .replace(/\s*(?:—| – )\s*/g, ", ");
+
 const parsed = z.array(BookSchema).parse(booksJson);
 const library: Book[] = parsed.map((b, n) => {
   const bookMoods = b.moods ?? moods[b.slug] ?? [];
@@ -111,6 +122,8 @@ const library: Book[] = parsed.map((b, n) => {
   const kind = (NONFICTION as readonly string[]).includes(b.genres[0]) ? "nonfiction" : "fiction";
   return {
     ...b,
+    abstract: undashed(b.abstract),
+    description: b.description.map(undashed),
     kind,
     auto: b.auto ?? false,
     moods: bookMoods,
@@ -157,7 +170,7 @@ export type Guide = z.infer<typeof GuideSchema>;
 export const GUIDES: Readonly<Record<string, Guide>> = entries(guidesJson, GuideSchema, "guides.json");
 
 /** Free audiobooks: each book's recording on LibriVox, found by pipeline/listen.py */
-export const LISTEN: Readonly<Record<string, string>> = entries(listenJson, z.url(), "librivox.json");
+export const LISTEN: Readonly<Record<string, string>> = entries(listenJson, web, "librivox.json");
 
 /** Percent-encoding for an address, leaving "/" as it is (as the links have always been written) */
 const quote = (s: string): string =>

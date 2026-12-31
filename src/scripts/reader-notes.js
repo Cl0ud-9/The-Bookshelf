@@ -119,7 +119,178 @@
       });
     };
 
+    /* ---------- Choosing words by touch ---------- */
+
+    // On a touch screen the reader chooses the words itself. A phone's own selection brings its Copy bar and search panel
+    // over the reader's tools, which a page cannot switch off, and dragging its handles scrolled the pages. So the book's
+    // text is not selectable there: pressing on a word picks it, and two handles (or the same finger) stretch the choice.
+    // Without the Highlight API to paint it (older browsers), and with a mouse, the browser's own selection is used.
+    const byTouch = () => matchMedia("(pointer: coarse)").matches && Boolean(window.CSS?.highlights && window.Highlight);
+    const PICK = "bookshelf-pick";
+    let chosen = null; // { contents, range }
+    const view = $("[data-reader-view]");
+    const handles = ["start", "end"].map((edge) => {
+      const handle = document.createElement("button");
+      handle.type = "button";
+      handle.className = `reader__handle is--${edge}`;
+      handle.setAttribute("aria-label", edge === "start" ? "Drag to move where the choice starts" : "Drag to move where the choice ends");
+      handle.dataset.selectHandle = edge;
+      handle.hidden = true;
+      root.append(handle);
+      return handle;
+    });
+    const wordLetter = /[\p{L}\p{N}\p{M}’'-]/u;
+    const caretAt = (doc, x, y) => {
+      const at = doc.caretPositionFromPoint?.(x, y);
+      if (at) return { node: at.offsetNode, offset: at.offset };
+      const range = doc.caretRangeFromPoint?.(x, y);
+      return range ? { node: range.startContainer, offset: range.startOffset } : null;
+    };
+    // the word the point is on, or the bare spot between words (so a full stop can be taken in or left out)
+    const wordAt = (doc, x, y) => {
+      const at = caretAt(doc, x, y);
+      if (!at || at.node.nodeType !== 3) return null;
+      const { data } = at.node;
+      let from = at.offset;
+      let to = at.offset;
+      while (from > 0 && wordLetter.test(data[from - 1])) from -= 1;
+      while (to < data.length && wordLetter.test(data[to])) to += 1;
+      const range = doc.createRange();
+      range.setStart(at.node, from);
+      range.setEnd(at.node, to);
+      return range;
+    };
+    const near = (range, x, y, slack) => [...range.getClientRects()].some((r) => x >= r.left - slack && x <= r.right + slack && y >= r.top - slack && y <= r.bottom + slack);
+    // the part of a chapter's frame that is on screen, in the frame's own coordinates
+    const onScreen = (contents, x, y) => {
+      const frame = contents.window.frameElement.getBoundingClientRect();
+      const box = view.getBoundingClientRect();
+      return { x: Math.min(Math.max(x, box.left + 4), box.right - 4) - frame.left, y: Math.min(Math.max(y, box.top + 4), box.bottom - 4) - frame.top };
+    };
+    // from one boundary to another, whichever comes first
+    const span = (contents, a, b) => {
+      const range = contents.document.createRange();
+      const forward = a.compareBoundaryPoints(Range.START_TO_START, b) <= 0;
+      range.setStart((forward ? a : b).startContainer, (forward ? a : b).startOffset);
+      const last = a.compareBoundaryPoints(Range.END_TO_END, b) >= 0 ? a : b;
+      range.setEnd(last.endContainer, last.endOffset);
+      return range;
+    };
+    const paintPick = () => {
+      const { contents, range } = chosen;
+      contents.window.CSS.highlights.set(PICK, new contents.window.Highlight(range));
+      const frame = contents.window.frameElement.getBoundingClientRect();
+      const box = view.getBoundingClientRect();
+      const rects = [...range.getClientRects()].filter((r) => r.width > 0);
+      [rects[0], rects[rects.length - 1]].forEach((r, i) => {
+        const x = r ? frame.left + (i ? r.right : r.left) : 0;
+        const y = r ? frame.top + r.bottom : 0;
+        handles[i].hidden = !r || x < box.left - 2 || x > box.right + 2 || y < box.top || y > box.bottom;
+        handles[i].style.translate = `${x}px ${y}px`;
+      });
+    };
+    // the choice as it stands, offered to the tools
+    const offer = () => {
+      const { contents, range } = chosen;
+      const words = describe(range, contents);
+      if (!words.text) return;
+      picked = { cfi: contents.cfiFromRange(range), ...words, contents, range: range.cloneRange() };
+      active = null;
+      showBar(range, contents, null);
+    };
+    const choose = (contents, range) => {
+      chosen = { contents, range };
+      paintPick();
+      offer();
+    };
+    const unchoose = () => {
+      if (!chosen) return;
+      try { chosen.contents.window.CSS.highlights.delete(PICK); } catch { /* its page is gone */ }
+      chosen = null;
+      handles.forEach((handle) => { handle.hidden = true; });
+    };
+    // pressing on a word, then dragging on (in the chapter's frame)
+    const touchPick = (contents) => {
+      const doc = contents.document;
+      doc.documentElement.classList.add(PICK);
+      let press = null; // { timer, x, y, word } while a finger is down
+      let tapped = null; // the choice there was when the finger came down
+      const stop = () => { clearTimeout(press?.timer); press = null; };
+      doc.addEventListener("touchstart", (event) => {
+        stop();
+        tapped = chosen && { chosen, at: Date.now() };
+        if (event.touches.length > 1 || event.target.closest?.("a[href], button, input, img")) return;
+        const { clientX: x, clientY: y } = event.touches[0];
+        press = { x, y, word: null };
+        press.timer = setTimeout(() => {
+          const word = wordAt(doc, x, y);
+          if (closed || !press || !word || word.collapsed || !near(word, x, y, 12)) return;
+          press.word = word;
+          navigator.vibrate?.(8);
+          dismissTip();
+          choose(contents, word.cloneRange());
+        }, 420);
+      }, { passive: true });
+      doc.addEventListener("touchmove", (event) => {
+        if (!press) return;
+        const { clientX, clientY } = event.touches[0];
+        if (!press.word) { if (Math.hypot(clientX - press.x, clientY - press.y) > 10) stop(); return; }
+        event.preventDefault(); // stretching the choice, not scrolling the page
+        const word = wordAt(doc, clientX, clientY);
+        if (word && chosen) { chosen.range = span(contents, press.word, word); paintPick(); }
+      }, { passive: false });
+      doc.addEventListener("touchend", (event) => {
+        const held = press?.word;
+        stop();
+        if (held) { event.preventDefault(); if (chosen) offer(); return; }
+        // a tap elsewhere lets the words go
+        if (tapped && chosen === tapped.chosen && Date.now() - tapped.at < 400 && !near(chosen.range, event.changedTouches[0].clientX, event.changedTouches[0].clientY, 6)) hideBar();
+      });
+      doc.addEventListener("touchcancel", stop);
+      // a long press is the reader's: no menu for it
+      doc.addEventListener("contextmenu", (event) => { if (!event.target.closest?.("a[href]")) event.preventDefault(); });
+    };
+    handles.forEach((handle, i) => {
+      let grip = null; // how far the finger is from the spot it moves, and the boundary that stays
+      handle.addEventListener("pointerdown", (event) => {
+        if (!chosen) return;
+        event.preventDefault();
+        event.stopPropagation();
+        handle.setPointerCapture(event.pointerId);
+        const fixed = chosen.range.cloneRange();
+        fixed.collapse(i === 1); // the other end stays put
+        const at = handle.style.translate.split(" ").map(parseFloat);
+        grip = { dx: event.clientX - at[0], dy: event.clientY - at[1] + 10, fixed };
+      });
+      handle.addEventListener("pointermove", (event) => {
+        if (!grip || !chosen) return;
+        const { contents } = chosen;
+        const { x, y } = onScreen(contents, event.clientX - grip.dx, event.clientY - grip.dy);
+        const word = wordAt(contents.document, x, y);
+        if (!word) return;
+        const range = span(contents, grip.fixed, word);
+        if (range.collapsed) return;
+        chosen.range = range;
+        paintPick();
+      });
+      ["pointerup", "pointercancel"].forEach((type) => handle.addEventListener(type, () => {
+        if (!grip) return;
+        grip = null;
+        if (chosen) offer();
+      }));
+    });
+    // the handles stay with their words as the page scrolls under them
+    const follow = () => { if (chosen) paintPick(); };
+    view.addEventListener("scroll", follow, { capture: true, passive: true });
+    window.addEventListener("resize", follow);
+    // a press anywhere else in the reader (its margins, its bars) lets the words go too
+    const letGo = (event) => { if (chosen && !event.target.closest?.("[data-select-bar], [data-select-handle]")) hideBar(); };
+    root.addEventListener("pointerdown", letGo);
+
     ctx.onRendition((rendition) => {
+      // (a new layout means new frames: words chosen in the old one are gone with it)
+      hideBar();
+      if (byTouch()) rendition.hooks.content.register(touchPick);
       rendition.on("selected", onSelected);
       rendition.on("markClicked", (cfi, data) => { const note = notes.find((n) => n.id === data?.id); if (note) openNote(note, cfi); });
       rendition.on("rendered", check);
@@ -136,11 +307,11 @@
 
     /* ---------- The bar over a selection ---------- */
 
-    // Touch screens: the bar sits across the top, over the reader's own bar. Floating by the words it covered them and the
-    // handles that stretch a selection, and it fought the phone's own Copy menu (just above a selection) and Google's
-    // search panel (along the bottom) for the same space.
+    // Touch screens: the tools are a sheet along the bottom, within a thumb's reach, or across the top when the words
+    // chosen are down there. (With the browser's own selection it stays at the top, clear of the phone's menus.)
     const docked = () => matchMedia("(pointer: coarse)").matches;
     const stillSelected = () => {
+      if (chosen) return picked?.contents === chosen.contents;
       try { const sel = picked?.contents?.window.getSelection(); return Boolean(sel && !sel.isCollapsed && sel.rangeCount); } catch { return false; }
     };
     const place = (range, contents) => {
@@ -149,6 +320,9 @@
         bar.hidden = false;
         bar.style.left = "";
         bar.style.top = "";
+        const frameAt = contents.window.frameElement?.getBoundingClientRect();
+        const last = [...range.getClientRects()].pop();
+        bar.classList.toggle("is--bottom", Boolean(chosen && !(frameAt && last && frameAt.top + last.bottom > innerHeight - bar.offsetHeight - 40)));
         return;
       }
       const frame = contents.window.frameElement?.getBoundingClientRect();
@@ -182,10 +356,11 @@
       const wasHidden = bar.hidden;
       place(range, contents);
       if (!wasHidden) return; // a selection being stretched: the bar stays as it is
-      if (docked()) ctx.gsap?.fromTo(bar, { yPercent: -100 }, { yPercent: 0, duration: 0.35, ease: "expo.out", clearProps: "transform" });
+      if (docked()) ctx.gsap?.fromTo(bar, { yPercent: bar.classList.contains("is--bottom") ? 100 : -100 }, { yPercent: 0, duration: 0.35, ease: "expo.out", clearProps: "transform" });
       else ctx.gsap?.fromTo(bar, { opacity: 0, y: 6, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(2)", clearProps: "transform,opacity" });
     };
     function hideBar() {
+      unchoose();
       bar.hidden = true;
       picked = null;
       active = null;
@@ -220,13 +395,14 @@
       return other && range.compareBoundaryPoints(Range.END_TO_START, other) < 0 && range.compareBoundaryPoints(Range.START_TO_END, other) > 0;
     });
     function openNote(note, cfi) {
+      unchoose();
       active = note;
       picked = null;
       const view = ctx.rendition.manager?.views?.all?.().find((v) => cfi.includes(`${v.section.cfiBase}!`));
       try { const range = view.contents.range(cfi); showBar(range, view.contents, note); } catch { openEditor(note); }
     }
 
-    const clearSelection = () => { try { picked?.contents?.window.getSelection().removeAllRanges(); } catch { /* gone */ } };
+    const clearSelection = () => { unchoose(); try { picked?.contents?.window.getSelection().removeAllRanges(); } catch { /* gone */ } };
     // A short message; with undo, a button to take back what was just done (a removed highlight comes back)
     const toastText = toast.querySelector("[data-toast-text]");
     const toastUndo = toast.querySelector("[data-toast-undo]");
@@ -671,6 +847,7 @@
     });
     ctx.onRendition((rendition) => rendition.on("selected", dismissTip));
 
+    ctx.on("turn", hideBar);
     ctx.on("escape", () => { hideBar(); define.hidden = true; closeEditor(); });
     ctx.on("panel", () => { hideBar(); define.hidden = true; });
 
@@ -686,6 +863,10 @@
       closed = true;
       clearTimeout(say.timer);
       hideBar();
+      handles.forEach((handle) => handle.remove());
+      view.removeEventListener("scroll", follow, { capture: true });
+      window.removeEventListener("resize", follow);
+      root.removeEventListener("pointerdown", letGo);
       define.hidden = true;
       editor.hidden = true;
       toast.hidden = true;

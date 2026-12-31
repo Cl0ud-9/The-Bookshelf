@@ -88,12 +88,20 @@ const boot = `${accounts}(function(d){var r=d.documentElement;r.classList.add('j
 <script is:inline set:html={boot} />
 <script>import "../scripts/main";</script>
 {GOATCOUNTER && <script is:inline data-goatcounter={`https://${GOATCOUNTER}.goatcounter.com/count`} data-goatcounter-settings='{"no_onload": true}' async src="https://gc.zgo.at/count.js"></script>}
+{/* A drop-down list's scrollbar: a plain rounded bar inside its corners, not the system's with arrows. Written here
+    because the CSS minifier cannot read these selectors (src/styles/main.css styles the rest of the list). */}
+<style is:inline>
+.field.is--select select.field__input::picker(select)::-webkit-scrollbar{width:.7em}
+.field.is--select select.field__input::picker(select)::-webkit-scrollbar-button{display:none}
+.field.is--select select.field__input::picker(select)::-webkit-scrollbar-track{background:transparent;margin-block:.9em}
+.field.is--select select.field__input::picker(select)::-webkit-scrollbar-thumb{border-radius:1em;background:rgba(0,0,0,.3)}
+</style>
 </head>
 <body data-barba="wrapper">
 <Fragment set:html={SPRITE} />
 <Transition />
 <Header />
-<main id="main" class="page" data-barba="container" data-barba-namespace={name} data-page-theme={theme} data-age={age} data-no-header={withHeader ? undefined : ""}>
+<main id="main" tabindex="-1" class="page" data-barba="container" data-barba-namespace={name} data-page-theme={theme} data-age={age} data-no-header={withHeader ? undefined : ""}>
 <slot />
 {withFooter && <Footer />}
 </main>

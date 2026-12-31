@@ -11,7 +11,7 @@ maintainer sees what you send. The maintainer aims to answer within a week.
 - A way to run script on the site through its search box, forms, a reader's name on a reader page, or the URL.
 - A way to read or change another reader's account, notes or reader page, or to take their username, past the
   database's rules (`firebase/firestore.rules`).
-- A way to make the local server (`server.js`) return a file other than the site's pages, styles and images.
+- A way to make the site run a script of someone else's, or a book fetch something from elsewhere.
 
 ## Good to know
 

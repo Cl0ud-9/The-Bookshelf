@@ -19,7 +19,8 @@ has something to finish. Ties go to the book first in the alphabet, so the same 
 Months already in picks.json that have begun are never changed. Answers from Open Library and Wikipedia are kept in
 pipeline/.picks-cache for a week.
 
-usage: python pipeline/picks.py [--months 12]   then npm run build
+usage: python pipeline/picks.py [--months 12] [--if-short]   then npm run build
+--if-short does nothing while there are still picks for the next three months (the daily grow runs it, so they never run out)
 """
 import datetime
 import json
@@ -140,6 +141,7 @@ def scores(books, today):
     """Each book's score for any month, before the time of year, and the facts behind it."""
     ranked = sorted((b for b in books if b.get("popularity")), key=lambda b: b["popularity"])
     rank_of = {b["slug"]: i for i, b in enumerate(ranked)}
+    books = [b for b in books if b.get("opening")]  # only these can be picks: the others are not looked up
     ol = {b["slug"]: open_library(b) for b in books}
     most = max(math.log1p(r) for r, _, _ in ol.values()) or 1
     here = readers_here(today)
@@ -240,7 +242,11 @@ def main():
         b["minutes"] = round(b["words"] / 275)
     path = ROOT / "data" / "picks.json"
     existing = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-    picks = choose(books, existing, datetime.date.today(), months)
+    today = datetime.date.today()
+    ahead = today.year * 12 + today.month - 1 + 3
+    if "--if-short" in sys.argv and f"{ahead // 12}-{ahead % 12 + 1:02}" in existing:
+        return print("data/picks.json: enough months ahead")
+    picks = choose(books, existing, today, months)
     path.write_text(json.dumps(picks, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"data/picks.json: {len(picks)} months")
 

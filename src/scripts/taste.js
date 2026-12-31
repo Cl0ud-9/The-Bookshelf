@@ -68,7 +68,7 @@ const pickCard = (b) => {
   const item = el("li");
   const link = el("a", "picked__book");
   link.href = `book-${b.slug}`;
-  const img = Object.assign(el("img"), { src: `image/covers/${b.slug}-360.webp`, width: 360, height: 540, alt: "", loading: "lazy", decoding: "async" });
+  const img = Object.assign(el("img"), { src: `image/covers/${b.slug}-360.webp?v=${__COVERS__}`, width: 360, height: 540, alt: "", loading: "lazy", decoding: "async" });
   link.append(img, el("span", "picked__title", b.title), el("span", "picked__author", b.author));
   if (b.why) link.append(el("span", "picked__why", b.why));
   item.append(link);
@@ -83,7 +83,7 @@ export async function showPicks(root) {
   if (!picks.length) return;
   root.querySelector("[data-picked-title]").textContent = "Picked for you";
   root.querySelector("[data-picked-text]").textContent = "From your answers, worked out on this device. Change them any time.";
-  root.querySelector("[data-picked-action] .button-alt__text, [data-picked-action]").textContent = "Change my answers";
+  root.querySelector("[data-picked-action] .duo__text, [data-picked-action]").textContent = "Change my answers";
   root.querySelector("[data-picked-list]").replaceChildren(...picks.map(pickCard));
   root.classList.add("has--picks");
 }
@@ -148,7 +148,7 @@ export async function ask(root) {
     button.type = "button";
     button.setAttribute("aria-pressed", "false");
     button.setAttribute("aria-label", `${b.title} by ${b.author}`);
-    button.append(Object.assign(el("img"), { src: `image/covers/${b.slug}-360.webp`, width: 360, height: 540, alt: "", decoding: "async" }));
+    button.append(Object.assign(el("img"), { src: `image/covers/${b.slug}-360.webp?v=${__COVERS__}`, width: 360, height: 540, alt: "", decoding: "async" }));
     button.addEventListener("click", () => {
       const chosen = button.getAttribute("aria-pressed") !== "true";
       button.setAttribute("aria-pressed", String(chosen));

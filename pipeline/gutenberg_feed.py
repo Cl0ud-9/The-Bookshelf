@@ -98,10 +98,16 @@ def pause():
     time.sleep(PAUSE)
 
 
+MAX_DOWNLOAD = 100 * 1024 * 1024  # no book or catalogue page comes near it
+MAX_UNPACKED = 200 * 1024 * 1024
+
+
 def get(url, binary=False, timeout=25):
     request = urllib.request.Request(url, headers={"User-Agent": AGENT})
     with urllib.request.urlopen(request, timeout=timeout) as r:
-        data = r.read()
+        data = r.read(MAX_DOWNLOAD + 1)
+    if len(data) > MAX_DOWNLOAD:
+        raise ValueError(f"over {MAX_DOWNLOAD} bytes: not downloaded")
     return data if binary else data.decode("utf-8")
 
 
@@ -334,6 +340,8 @@ def read_epub(data):
     """(words, None) for an EPUB that is a book, else (0, why)"""
     try:
         archive = zipfile.ZipFile(io.BytesIO(data))
+        if sum(item.file_size for item in archive.infolist()) > MAX_UNPACKED:
+            return 0, "too big unpacked"
         opf = next(n for n in archive.namelist() if n.endswith(".opf"))
         archive.read(opf)
         pages = [n for n in archive.namelist() if n.endswith((".xhtml", ".html", ".htm"))]

@@ -1,5 +1,13 @@
 ---
 // Keep a book for offline reading, or see that it is kept and remove it (the site script: offlineButtons)
 import Icon from "./Icon.astro";
+
+interface Props {
+  /** on a book’s page: a little book that drops into a pocket */
+  pocket?: boolean;
+}
+const { pocket = false } = Astro.props;
 ---
-<button type="button" class="offline-row__keep" data-offline-keep><Icon name="save" /><span data-offline-label>Keep for offline reading</span></button><span class="offline-row__kept" data-offline-kept hidden><Icon name="check" />Kept on this device</span><button type="button" class="offline-row__remove" data-offline-remove hidden>Remove</button>
+<button type="button" class="offline-row__keep" data-offline-keep>{pocket
+  ? <><span class="pocket" aria-hidden="true"><i></i></span><span><b data-offline-label>Keep for offline reading</b><small>Read without internet</small></span></>
+  : <><Icon name="save" /><span data-offline-label>Keep for offline reading</span></>}</button><span class="offline-row__kept" data-offline-kept hidden><Icon name="check" />Kept on this device</span><button type="button" class="offline-row__remove" data-offline-remove hidden>Remove</button>

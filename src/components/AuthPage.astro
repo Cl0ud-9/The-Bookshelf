@@ -4,7 +4,7 @@
 // Your reading.
 import AccountParts from "./AccountParts.astro";
 import BgShapes from "./BgShapes.astro";
-import ButtonAlt from "./ButtonAlt.astro";
+import DuoButton from "./DuoButton.astro";
 import Icon from "./Icon.astro";
 import Base from "../layouts/Base.astro";
 import { ACCOUNTS, SITE } from "../lib/config";
@@ -33,7 +33,7 @@ const GOOGLE_G = '<svg class="acct__g" viewBox="0 0 48 48" aria-hidden="true"><p
     <h1 class="auth__title" id="page-title" data-hero-title>{up ? "Create your account" : "Sign in"}</h1>
     <p class="auth__lead" data-hero-paragraph>{up ? "One account for all your reading. It takes a minute, and you can delete it whenever you like." : "Pick up every book where you left it, on this device or any other."}</p>
     <ul class="auth__perks">{perks.map(([icon, text]) => <li><Icon name={icon} /><span>{text}</span></li>)}</ul>
-    <div class="auth__covers" aria-hidden="true">{["pride-and-prejudice", "frankenstein", "the-great-gatsby"].map((s) => <img class="auth__cover" src={`image/covers/${s}-360.webp`} alt="" width="360" height="540" loading="lazy">)}</div>
+    <div class="auth__covers" aria-hidden="true">{["pride-and-prejudice", "frankenstein", "the-great-gatsby"].map((s) => <img class="auth__cover" src={`image/covers/${s}-360.webp?v=${__COVERS__}`} alt="" width="360" height="540" loading="lazy">)}</div>
   </div>
   <div class="auth__card" data-auth-card>
     <noscript><p class="mine__empty">Signing in needs JavaScript.</p></noscript>
@@ -60,7 +60,7 @@ const GOOGLE_G = '<svg class="acct__g" viewBox="0 0 48 48" aria-hidden="true"><p
       <span data-auth-done-avatar></span>
       <h2 class="auth__card-title" data-auth-done-title>You’re all set</h2>
       <p class="mine__text" data-auth-done-text></p>
-      <p class="mine__actions"><ButtonAlt href="reading" text="Your reading" colour="magenta" /><ButtonAlt href="books" text="Find a book" colour="black" /></p>
+      <p class="mine__actions"><DuoButton href="reading" text="Your reading" colour="magenta" /><DuoButton href="books" text="Find a book" colour="black" /></p>
       <p class="acct__small"><a href="account">Your account</a>: your name and mark, your reader page, signing out.</p>
     </div>
   </div>

@@ -212,7 +212,7 @@ export function mount(root, { reducedMotion: still }) {
         link = el("a", "p4-cover", inner);
         link.href = b.href; link.dataset.age = b.age; link.setAttribute("aria-label", `${b.title} by ${b.author}`);
         const img = el("img", "", link);
-        img.alt = ""; img.src = `image/covers/${b.slug}-360.webp`;
+        img.alt = ""; img.src = `image/covers/${b.slug}-360.webp?v=${__COVERS__}`;
         const tell = () => say(lineFor(b), e, 0);
         link.addEventListener("pointerenter", tell); link.addEventListener("focus", tell);
         link.addEventListener("pointerleave", hush); link.addEventListener("blur", hush);
@@ -560,7 +560,7 @@ export function mount(root, { reducedMotion: still }) {
     requestAnimationFrame(() => { copy.style.boxShadow = ""; });
     // the sharper picture takes over once it is here
     const sharp = new Image();
-    sharp.src = `image/covers/${pc.b.slug}-720.webp`;
+    sharp.src = `image/covers/${pc.b.slug}-720.webp?v=${__COVERS__}`;
     sharp.decode().then(() => { copy.firstChild.src = sharp.src; }).catch(() => {});
     return flight(copy, from, slotQuad());
   }

@@ -22,9 +22,11 @@ const forward = `(function () {
   var base = "/Book-Website/", path = location.pathname;
   path = path.indexOf(base) === 0 ? path.slice(base.length) : path.replace(/^\\//, "");
   path = path.replace(/(^|\\/)index\\.html$/, "$1").replace(/\\.html$/, "");
-  var to = ${JSON.stringify(NEW)} + path + location.search + location.hash;
+  // a parcel already in the address was not packed here: someone else's link must not carry data across
+  var hash = location.hash.indexOf("#bookshelf-moved=") === 0 ? "" : location.hash;
+  var to = ${JSON.stringify(NEW)} + path + location.search + hash;
   var go = function (data) {
-    var parcel = data && !location.hash ? "#bookshelf-moved=" + encodeURIComponent(JSON.stringify(data)) : "";
+    var parcel = data && !hash ? "#bookshelf-moved=" + encodeURIComponent(JSON.stringify(data)) : "";
     location.replace(parcel.length < 1500000 ? to + parcel : to);
   };
   var kept = {}, any = false;

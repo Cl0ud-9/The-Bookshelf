@@ -3,6 +3,14 @@
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  # What a page may load and run: the site's own files, the dictionary the reader asks, and the visit counter if it is on.
+  # The build adds the hashes of the inline scripts to script-src (integrations/security-headers.mjs). Books are shown in
+  # frames that inherit this, so a book can't fetch anything from elsewhere. No other site may put these pages in a frame.
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' 'unsafe-inline' blob:; img-src 'self' data: blob: https://*.goatcounter.com; font-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' blob: https://en.wiktionary.org https://standardebooks.org https://*.goatcounter.com; frame-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  X-Frame-Options: SAMEORIGIN
+  Strict-Transport-Security: max-age=31536000
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
 
 # scripts, styles and fonts are named after their contents: a change is a new file
 /_astro/*
@@ -13,3 +21,8 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /image/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# a cover's address carries a mark of everything it is drawn from (astro.config.mjs): a redrawn one is a new address
+/image/covers/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

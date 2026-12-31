@@ -20,7 +20,7 @@ const TASTE = {
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = (list) => list[(Math.random() * list.length) | 0];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const coverAt = (slug) => `image/covers/${slug}-720.webp`;
+const coverAt = (slug) => `image/covers/${slug}-720.webp?v=${__COVERS__}`;
 const rounded = (ctx, x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); };
 
 // app.js loads this before it calls mount(), so that no other page of the site has to
@@ -136,7 +136,7 @@ export function mount(root, { reducedMotion: still }) {
       note(["wanted: one", "missing page"], Math.max(margin * 0.6, 150), h * 0.74, -0.09);
     }
     const spare = h - (y + small);
-    if (tall && spare > 75) note(["psst... feed it five letters", "and see what comes up!"], w * 0.54, y + Math.min(spare * 0.55, 110), -0.05, `${small}px 'Gochi Hand'`, small * 1.15);
+    if (tall && spare > 75) note(["psst... feed it five letters", "and see what comes up!"], w * 0.54, y + Math.min(spare * (still ? 0.25 : 0.55), still ? 50 : 110), -0.05, `${small}px 'Gochi Hand'`, small * 1.15);
     holes.forEach(cut);
   }
   function blob(x, y, r, seed, grow) {

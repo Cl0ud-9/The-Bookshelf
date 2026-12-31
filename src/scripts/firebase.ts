@@ -12,3 +12,4 @@ export {
   getFirestore, connectFirestoreEmulator, doc, getDoc, getDocs, setDoc, deleteDoc, writeBatch, runTransaction, collection,
   query, where, serverTimestamp, Timestamp, deleteField,
 } from "firebase/firestore/lite";
+export { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";

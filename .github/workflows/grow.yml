@@ -33,6 +33,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   grow:
+    # it pushes to main and publishes, so it never runs from another branch
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     environment:
@@ -42,16 +44,20 @@ jobs:
       ASTRO_TELEMETRY_DISABLED: "1"
       PYTHONIOENCODING: utf-8
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # the write token is not left on disk for every later step to read: only the push is given it
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
           cache: npm
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
       - run: npm ci
-      - run: pip install pillow playwright==1.64.0
+      - run: npm ci --prefix tools/deploy
+      - run: pip install pillow==13.0.0 playwright==1.64.0
       - name: The books and covers already on the shelf
         env:
           GH_TOKEN: ${{ github.token }}
@@ -103,6 +109,10 @@ jobs:
       - name: Write the rights check into data/rights.json
         if: steps.added.outputs.count != '0'
         run: python pipeline/rights.py $(grep '^added ' added.log | sed 's/^added \([^:]*\):.*/.assets\/books\/\1.epub/')
+      - name: More books of the month, when fewer than three months are left
+        if: steps.added.outputs.count != '0'
+        continue-on-error: true
+        run: python pipeline/picks.py --if-short
       - name: Build
         if: steps.added.outputs.count != '0'
         env:
@@ -131,6 +141,8 @@ jobs:
         run: npm run assets:push
       - name: Commit to main, under the librarian's name
         if: steps.added.outputs.count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "Cl0ud-9"
           git config user.email "tonpe.parag1@gmail.com"
@@ -138,17 +150,18 @@ jobs:
           total=$(grep -c '^added ' added.log)
           names=$(grep '^added ' added.log | sed 's/^added [^:]*: //; s/ (Project Gutenberg.*//' | head -4 | paste -sd ';' - | sed 's/;/; /g')
           git commit -m "Grow the shelf: $total books ($names and more)"
-          git pull --rebase origin main
-          git push
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git pull --rebase "$remote" main
+          git push "$remote" HEAD:main
       - name: Publish to Cloudflare
         if: steps.added.outputs.count != '0'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx --yes wrangler@4.152.0 deploy
+        run: tools/deploy/node_modules/.bin/wrangler deploy
       - name: Keep the screenshots when a check fails
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: grow-test-results
           path: test-results

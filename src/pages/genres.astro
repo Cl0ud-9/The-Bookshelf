@@ -1,5 +1,5 @@
 ---
-import ButtonAlt from "../components/ButtonAlt.astro";
+import DuoButton from "../components/DuoButton.astro";
 import Cover from "../components/Cover.astro";
 import GenreBlock from "../components/GenreBlock.astro";
 import HeroXs from "../components/HeroXs.astro";
@@ -21,7 +21,7 @@ const tint = (g: string): string => (["white", "black"].includes(TAG_COLOURS[g])
         <div class="shelf__head">
           <h2 class="shelf__name heading-m" id={`shelf-${id}-title`}>{g}</h2>
           <p class="shelf__count">{mine.length} books, most read first</p>
-          <ButtonAlt href={`books?${groupQuery(g)}`} text={`All ${mine.length}`} colour="black" size="small" />
+          <DuoButton href={`books?${groupQuery(g)}`} text={`All ${mine.length}`} colour="black" size="small" />
         </div>
         <ul class="shelf__row" data-shelf-row tabindex="0" aria-label={`${g} books`}>
           {mine.slice(0, 10).map((b) => (

@@ -7,7 +7,9 @@
 
   const KEYS = { places: "bookshelf:reading", prefs: "bookshelf:reader", stats: "bookshelf:stats", offline: "bookshelf:offline" };
   const OTHERS = "bookshelf:stats-others"; // reading time on your other devices, from your account
-  const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
+  const read = (key, fallback) => { try { return sound(key, JSON.parse(localStorage.getItem(key)) ?? fallback); } catch { return fallback; } };
+  // a place that is not a place (from a damaged or made-up backup) is left out, rather than stopping the page
+  const sound = (key, value) => (key === KEYS.places ? Object.fromEntries(Object.entries(value).filter(([, p]) => p && typeof p === "object")) : value);
   const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* not kept */ } };
   const dayKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
   const duration = (seconds) => {
@@ -51,7 +53,7 @@
       const book = library[slug];
       const li = el("li", "mine__book");
       const img = el("img", "mine__cover");
-      img.src = `image/covers/${slug}-360.webp`;
+      img.src = `image/covers/${slug}-360.webp?v=${__COVERS__}`;
       img.alt = "";
       img.width = 90;
       img.height = 135;
@@ -290,7 +292,7 @@
         // Places: the more recently read copy of each book wins. Reading time: the larger count for each day, so restoring
         // the same backup twice never counts a day twice. Text settings: kept as they are here, unless there are none.
         const places = read(KEYS.places, {});
-        Object.entries(data.places || {}).forEach(([slug, p]) => { if (!places[slug] || (places[slug].at || 0) < (p.at || 0)) places[slug] = p; });
+        Object.entries(data.places || {}).forEach(([slug, p]) => { if (!p || typeof p.cfi !== "string") return; if (!places[slug] || (places[slug].at || 0) < (p.at || 0)) places[slug] = p; });
         write(KEYS.places, places);
         const stats = read(KEYS.stats, {});
         for (const part of ["days", "books"]) {

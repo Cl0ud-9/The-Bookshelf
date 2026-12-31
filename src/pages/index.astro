@@ -4,18 +4,18 @@ import Accordion from "../components/Accordion.astro";
 import BgShapes from "../components/BgShapes.astro";
 import Book3D from "../components/Book3D.astro";
 import BookCard from "../components/BookCard.astro";
-import ButtonAlt from "../components/ButtonAlt.astro";
+import DuoButton from "../components/DuoButton.astro";
 import Cover from "../components/Cover.astro";
 import DailyLine from "../components/DailyLine.astro";
 import GenreBlock from "../components/GenreBlock.astro";
 import Icon from "../components/Icon.astro";
 import Ribbons from "../components/Ribbons.astro";
-import Tags from "../components/Tags.astro";
+import Spotlight from "../components/Spotlight.astro";
 import Base from "../layouts/Base.astro";
 import { ACCOUNTS } from "../lib/config";
-import { BOOK, COVER, FEATURED, LIBRARY, TODAY, bookUrl, ink, monthKey, pickFor } from "../lib/library";
+import { BOOK, COVER, FEATURED, LIBRARY, TODAY, bookUrl, groupQuery, ink, monthKey } from "../lib/library";
 import { BLOB_A, BLOB_B, BLOB_C, HERO_BAND, HERO_HILLS, HERO_RIDGE, TAGLINE, WHY_A, WHY_B, WHY_C } from "../lib/shapes";
-import { SPARKLE, about, burst, capital, slugify, thousands } from "../lib/text";
+import { SPARKLE, about, burst, slugify, thousands } from "../lib/text";
 
 const count = LIBRARY.length;
 // Four line drawings for "how it works"
@@ -26,7 +26,7 @@ const ILLUSTRATIONS: Record<string, string> = {
   talk: '<svg viewBox="0 0 160 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 22h74a8 8 0 0 1 8 8v34a8 8 0 0 1-8 8H50l-16 14V72H20a8 8 0 0 1-8-8V30a8 8 0 0 1 8-8z" fill="#fff"/><path d="M30 40h52M30 54h36"/><path d="M146 52h-34a6 6 0 0 0-6 6v28a6 6 0 0 0 6 6h18l14 12V92h2a6 6 0 0 0 6-6V58a6 6 0 0 0-6-6z" fill="#fff"/><path d="m122 72 6 6 10-12"/></g></svg>',
 };
 const STEPS = [
-  ["cyan", "browse", "Browse the shelf", "Over a hundred classics, from Austen and Dickens to Sherlock Holmes and Shakespeare."],
+  ["cyan", "browse", "Browse the shelf", `Over ${thousands(Math.floor(count / 100) * 100)} classics, from Austen and Dickens to Sherlock Holmes and Shakespeare.`],
   ["pale-pink", "pick", "Pick your reads", "Every book is free. No ads, no catch, and no account needed."],
   ["yellow", "parcel", "Read anywhere", "Right here in your browser, or download it for your phone, Kindle or Kobo."],
   ["periwinkle", "talk", "Make it yours", `Highlight the lines you love, keep notes and see how far you have read.${ACCOUNTS ? " Sign in to have them on every device." : " All on your own device."}`],
@@ -38,10 +38,6 @@ const QUESTIONS = [
   ["Will it remember where I stopped?", `Yes: open the book again and it picks up on your page. ${ACCOUNTS ? "With an account, it does on your other devices too." : "It is kept on your device, so there is no account to make."}`],
   ["Why are there no new bestsellers?", "Recent books are still under copyright, so they cannot be shared for free. Your local library can lend you most of them, often as ebooks through an app like Libby."],
 ] as const;
-const spot = BOOK[FEATURED.spotlight];
-const month = TODAY.toLocaleString("en-US", { month: "long" });
-// why it was chosen (pipeline/picks.py), or for a month without a reason written down, how picks are made
-const why = pickFor(monthKey(TODAY))?.why || "from the most read classics on the shelf.";
 const [back, front] = FEATURED.hero;
 ---
 <Base name="home" path="" title="The Bookshelf: free classics to read and download" description={`A free library of ${count} classics, from Austen to Sherlock Holmes, to read in your browser or download for your phone, Kindle or Kobo.`}>
@@ -50,7 +46,7 @@ const [back, front] = FEATURED.hero;
   <div class="hero__content">
     <h1 class="hero__title heading-xxl" id="hero-title" data-hero-title>Stories you can’t put down</h1>
     <p class="hero__text" data-hero-paragraph>The Bookshelf is a free library of the classics: {count} books to read right here or download, from Austen to Sherlock Holmes. No ads, no catch, and no account needed.</p>
-    <div data-hero-button><ButtonAlt href="books" text="Browse the shelf" /></div>
+    <div data-hero-button><DuoButton href="books" text="Browse the shelf" /></div>
   </div>
   <p class="hero__note accent-note" data-hero-handwritten-text>Free, forever!</p>
   <div class="hero__visual" data-hero-visual aria-hidden="true">
@@ -73,7 +69,7 @@ const [back, front] = FEATURED.hero;
   <div class="books__head">
     <p class="books__note accent-note" data-handwritten-text-inview>The ones everyone talks about</p>
     <h2 class="books__title heading-l" id="books-title">Where to start</h2>
-    <p class="books__text">Ten classics that earned the name. Drag the shelf, or use the arrows.</p>
+    <p class="books__text">Ten classics that earned the name. Drag the shelf<span class="books__arrows-hint">, or use the arrows</span>.</p>
   </div>
   <div class="slider-controls" data-books-slider-controls>
     <button class="slider-arrow" type="button" aria-label="Previous books"><Icon name="left" /></button>
@@ -91,7 +87,7 @@ const [back, front] = FEATURED.hero;
   <div class="flow__head">
     <h2 class="flow__title heading-l" id="flow-title">How it works</h2>
     <p class="flow__note accent-note" data-handwritten-text-inview>Easier than choosing what to read next</p>
-    <div class="flow__cta" data-plop-in><span class="flow__emblem" data-plop-in-item><Icon name="logo" /></span><ButtonAlt href="books" text="Start reading" size="small" /></div>
+    <div class="flow__cta" data-plop-in><span class="flow__emblem" data-plop-in-item><Icon name="logo" /></span><DuoButton href="books" text="Start reading" size="small" /></div>
   </div>
   <ol class="flow__cards" data-call-out>
     {STEPS.map(([colour, drawing, title, text], i) => (
@@ -126,14 +122,14 @@ const [back, front] = FEATURED.hero;
     <div class="open-book__final">
       <h2 class="open-book__title" id="open-title" data-book-open-title>Get lost in <span class="open-book__mark">a good book.</span></h2>
       <div class="open-book__buttons">
-        <span data-book-open-button><ButtonAlt href="books" text="Start reading" colour="black" /></span>
+        <span data-book-open-button><DuoButton href="books" text="Start reading" colour="black" /></span>
         {ACCOUNTS ? (
           <>
-            <span data-book-open-button data-when="out"><ButtonAlt href="signup" text="Create a free account" colour="orange" /></span>
-            <span data-book-open-button data-when="in"><ButtonAlt href="reading" text="Your reading" colour="orange" /></span>
+            <span data-book-open-button data-when="out"><DuoButton href="signup" text="Create a free account" colour="orange" /></span>
+            <span data-book-open-button data-when="in"><DuoButton href="reading" text="Your reading" colour="orange" /></span>
           </>
         ) : (
-          <span data-book-open-button><ButtonAlt href="reading" text="Your reading" colour="orange" /></span>
+          <span data-book-open-button><DuoButton href="reading" text="Your reading" colour="orange" /></span>
         )}
       </div>
       <p class="open-book__aside accent-note" data-book-open-aside>Made by readers, for readers</p>
@@ -141,7 +137,7 @@ const [back, front] = FEATURED.hero;
   </div>
 </section>
 
-<GenreBlock link={(g) => `books?genre=${slugify(g)}`} />
+<GenreBlock link={(g) => `books?${groupQuery(g)}`} />
 
 <section class="why" aria-labelledby="why-title" data-benefits>
   <BgShapes paths={[["is--yellow", WHY_A], ["is--yellow", WHY_B], ["is--yellow", WHY_C]]} class="why__shapes" small />
@@ -153,10 +149,10 @@ const [back, front] = FEATURED.hero;
   </div>
   <h2 class="sr-only" id="why-title">Why the Bookshelf?</h2>
   <ul class="why__stickers">
-    <li class="sticker is--magenta" data-benefits-item style="--r:-6deg"><Icon name="sparkles" class="sticker__icon" />Free, forever</li>
-    <li class="sticker is--orange" data-benefits-item style="--r:-3deg"><Icon name="bookmark" class="sticker__icon" />Keeps your place</li>
-    <li class="sticker is--periwinkle" data-benefits-item style="--r:4deg"><Icon name="heart" class="sticker__icon" />Beautiful editions</li>
-    <li class="sticker is--cyan" data-benefits-item style="--r:7deg"><Icon name="star" class="sticker__icon" />Read anywhere</li>
+    <li class="sticker is--magenta" data-benefits-item style="--r:-11deg"><Icon name="sparkles" class="sticker__icon" />Free, forever</li>
+    <li class="sticker is--orange" data-benefits-item style="--r:8deg"><Icon name="bookmark" class="sticker__icon" />Keeps your place</li>
+    <li class="sticker is--periwinkle" data-benefits-item style="--r:9deg"><Icon name="heart" class="sticker__icon" />Beautiful editions</li>
+    <li class="sticker is--cyan" data-benefits-item style="--r:-8deg"><Icon name="star" class="sticker__icon" />Read anywhere</li>
     <li class="sticker is--olive" data-benefits-item style="--r:-4deg"><Icon name="layers" class="sticker__icon" />Every genre you love</li>
   </ul>
 </section>
@@ -167,10 +163,10 @@ const [back, front] = FEATURED.hero;
   <div class="faq__list">
     {QUESTIONS.map(([q, a]) => <Accordion question={q} answer={a} />)}
   </div>
-  <div class="faq__cta"><ButtonAlt href="faq" text="All questions" size="small" /><span class="faq__emblem"><Icon name="logo" /></span></div>
+  <div class="faq__cta"><DuoButton href="faq" text="All questions" size="small" /><span class="faq__emblem"><Icon name="logo" /></span></div>
 </section>
 
-<section class="gift" aria-labelledby="gift-title">
+<section class="gift" aria-labelledby="gift-title" data-age={BOOK[FEATURED.gift].age}>
   <div class="tagline" data-tagline-curve aria-hidden="true">
     <svg class="tagline__svg" viewBox="0 0 1600 400" preserveAspectRatio="xMidYMid meet"><path id="tagline-path" d={TAGLINE} fill="none" />
       <text class="tagline__text" text-anchor="middle"><textPath href="#tagline-path" startOffset="50%" data-tagline-text>A gift that always fits</textPath></text></svg>
@@ -179,10 +175,16 @@ const [back, front] = FEATURED.hero;
     <div class="gift__content">
       <h2 class="gift__title heading-m" id="gift-title">A gift that always fits</h2>
       <p class="gift__text">Know someone who would love a classic? Every book here has its own page, free to share. Send them the link and they can start reading in seconds, on any phone or laptop.</p>
-      <ButtonAlt href="books" text="Find one to share" size="small" />
+      <DuoButton href="books" text="Find one to share" size="small" />
       <p class="gift__note accent-note" data-handwritten-text-inview>Wrapped with a ribbon. Naturally.</p>
     </div>
-    <div class="gift__visual" data-gift aria-hidden="true"><div class="gift__item" data-gift-item><Book3D slug={FEATURED.gift} class="is--gift" sizes="(max-width: 991px) 50vw, 22em" ribbon /></div></div>
+    <div class="gift__visual" data-gift>
+      <div class="gift__item" data-gift-item aria-hidden="true"><Book3D slug={FEATURED.gift} class="is--gift" sizes="(max-width: 991px) 50vw, 22em" ribbon /></div>
+      <div class="gift__actions">
+        <button type="button" class="line__share" data-gift-toggle>Untie the ribbon</button>
+        <a class="line__open is-waiting" href={`read?book=${FEATURED.gift}`} data-gift-read>Read {BOOK[FEATURED.gift].title}</a>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -221,26 +223,8 @@ const [back, front] = FEATURED.hero;
   </div>
 </section>
 
-<section class="spotlight" aria-labelledby="spot-title" data-momentum-hover data-age={spot.age}>
-  <h2 class="spotlight__title heading-l" id="spot-title">Book of the month</h2>
-  <p class="spotlight__text">{month}’s pick: {why[0].toLowerCase() + why.slice(1)} A new one on the first of every month.</p>
-  <div class="spotlight__frame">
-    <p class="spotlight__quote is--left accent-note" data-handwritten-text-inview>{`“${spot.opening}”`}</p>
-    <span class="spotlight__sticker is--moon" data-momentum-hover-element aria-hidden="true"><span data-momentum-hover-target><svg viewBox="0 0 100 100"><mask id="spot-moon"><rect width="100" height="100" fill="#fff" /><circle cx="64" cy="38" r="34" fill="#000" /></mask><circle cx="50" cy="50" r="42" fill="var(--yellow)" mask="url(#spot-moon)" /></svg></span></span>
-    <span class="spotlight__sticker is--star" data-momentum-hover-element aria-hidden="true"><span data-momentum-hover-target><svg viewBox="-12 -12 24 24"><path d={SPARKLE} fill="var(--magenta)" /></svg></span></span>
-    <span class="spotlight__sticker is--seal" data-momentum-hover-element aria-hidden="true"><span data-momentum-hover-target><svg viewBox="0 0 100 100"><path d={burst(18, 50, 44)} fill="var(--violet)" /><text x="50" y="47" text-anchor="middle">This</text><text x="50" y="66" text-anchor="middle">month</text></svg></span></span>
-    <article class="spotlight__card">
-      <div class="spotlight__cover"><Cover slug={spot.slug} sizes="(max-width: 991px) 60vw, 20em" /></div>
-      <Tags genres={[...spot.genres.slice(0, 1), "Book of the month"]} />
-      <h3 class="spotlight__book">{spot.title}</h3>
-      <p class="spotlight__book-text">{spot.abstract} By {spot.author}.</p>
-      <ButtonAlt href={bookUrl(spot.slug)} text="Open the book" size="small" />
-    </article>
-    <aside class="spotlight__facts" aria-label="Inside the book">
-      <h4>Inside</h4>
-      <p>{capital(about(spot.minutes))} of reading, {thousands(spot.words)} words.</p>
-    </aside>
-    <p class="spotlight__quote is--right accent-note" data-handwritten-text-inview>{`That’s the first line. The last is ${about(spot.minutes)} away.`}</p>
-  </div>
-</section>
+<Spotlight date={TODAY} />
+{[-1, 1, 2].map((ahead) => new Date(TODAY.getFullYear(), TODAY.getMonth() + ahead, 1)).map((date) => (
+  <template data-spotlight={monthKey(date)}><Spotlight date={date} /></template>
+))}
 </Base>

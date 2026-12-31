@@ -41,12 +41,31 @@ class Pages(http.server.SimpleHTTPRequestHandler):
             return full + ".html"
         return full
 
+    def end_headers(self):
+        for name, value in POLICY:
+            self.send_header(name, value)
+        super().end_headers()
+
     def log_message(self, *args):
         pass
 
 
+def policy():
+    """the headers for every page, as they are published (dist-accounts/_headers)"""
+    out, inside = [], False
+    with open(os.path.join(PAGES, "_headers"), encoding="utf-8") as file:
+        for line in file.read().splitlines():
+            if line and not line[0].isspace() and not line.startswith("#"):
+                inside = line.strip() == "/*"
+            elif inside and line.strip() and not line.strip().startswith("#"):
+                name, value = line.strip().split(":", 1)
+                out.append((name, value.strip()))
+    return out
+
+
 if not os.path.exists(os.path.join(PAGES, "account.html")):
     sys.exit(f"No emulator copy of the pages in {PAGES}: build it first (see the top of this file)")
+POLICY = policy()
 threading.Thread(target=http.server.ThreadingHTTPServer(("127.0.0.1", 4600), Pages).serve_forever, daemon=True).start()
 AUTH = "http://127.0.0.1:9099"
 STORE = "http://127.0.0.1:8080/v1/projects/demo-bookshelf/databases/(default)/documents"
@@ -96,7 +115,17 @@ SELECT = """([words, para]) => {
 
 
 def wait_state(page, state, timeout=15000):
-    page.wait_for_function(f"window.BookshelfAccount && window.BookshelfAccount.current().state === '{state}'", timeout=timeout)
+    # (polled from here: the pages' security headers refuse the eval that wait_for_function would run in them)
+    end = time.time() + timeout / 1000
+    while True:
+        try:
+            if page.evaluate(f"!!window.BookshelfAccount && window.BookshelfAccount.current().state === '{state}'"):
+                return
+        except Exception:
+            pass  # between two pages
+        if time.time() > end:
+            raise TimeoutError(f"never reached the state {state!r}")
+        page.wait_for_timeout(150)
 
 
 def sync(page):
@@ -107,7 +136,10 @@ with sync_playwright() as p:
     br = p.chromium.launch(channel="chrome")
     errors = []
 
+    refused = []
+
     def watch(page, label):
+        page.on("console", lambda m: refused.append(f"{label}: {m.text[:160]}") if "Content Security Policy" in m.text else None)
         page.on("pageerror", lambda e: errors.append(f"{label}: {str(e)[:200]}"))
         page.on("console", lambda m: errors.append(f"{label} console: {m.text[:200]}") if m.type == "error" and "favicon" not in m.text else None)
 
@@ -165,7 +197,7 @@ with sync_playwright() as p:
     pa.screenshot(path=f"{OUT}/acct-in-phone.png", full_page=True)
     pa.evaluate("window.scrollTo(0, 0)"); pa.wait_for_timeout(600)
     pa.locator("[data-menu-toggle]").click(); pa.wait_for_timeout(900)
-    me = pa.locator(".menu .button-alt.is--me")
+    me = pa.locator(".menu .duo.is--me")
     say(me.is_visible() and "Ada" in me.inner_text() and me.locator(".avatar use").get_attribute("href") == "#i-cat"
         and pa.locator(".menu div[data-when=out]").is_hidden(), f"A: the menu shows Ada and her mark: {me.inner_text()!r}")
     pa.locator("[data-menu-close]").click(); pa.wait_for_timeout(700)
@@ -219,7 +251,7 @@ with sync_playwright() as p:
     b = br.new_context(viewport={"width": 1440, "height": 900}, service_workers="block")
     pb = b.new_page(); watch(pb, "B")
     pb.goto(BASE); pb.wait_for_timeout(2500)
-    say(pb.locator(".header li[data-when=out] a[href='login']").is_visible() and pb.locator(".header .button-alt.is--me").is_hidden(),
+    say(pb.locator(".header li[data-when=out] a[href='login']").is_visible() and pb.locator(".header .duo.is--me").is_hidden(),
         "B: signed out, the header's orange button is Sign in")
     pb.goto(BASE + "login.html"); wait_state(pb, "out"); pb.wait_for_timeout(300)
     pb.fill("input[name=email]", EMAIL); pb.fill("input[name=password]", "wrong password"); pb.locator("[data-acct-submit]").click()
@@ -228,7 +260,7 @@ with sync_playwright() as p:
     pb.fill("input[name=password]", PASSWORD); pb.locator("[data-acct-submit]").click()
     wait_state(pb, "in"); pb.wait_for_selector("[data-auth-done]:not([hidden])", timeout=15000); pb.wait_for_timeout(3000)
     say("Welcome back, Ada" in pb.locator("[data-auth-done-title]").inner_text(), f"B: {pb.locator('[data-auth-done-title]').inner_text()!r}")
-    me = pb.locator(".header .button-alt.is--me")
+    me = pb.locator(".header .duo.is--me")
     say(me.is_visible() and "Ada" in me.inner_text() and pb.locator(".header li[data-when=out]").is_hidden(), f"B: the header shows Ada: {me.inner_text()!r}")
     pb.screenshot(path=f"{OUT}/acct-in-laptop.png")
     say(pb.evaluate("JSON.parse(localStorage.getItem('bookshelf:reader') || '{}').theme") == "night", "B: the Night page chosen on A came too")
@@ -319,10 +351,10 @@ with sync_playwright() as p:
     pa.fill("input[name=name]", "Ada L. Reader"); pa.locator("[data-acct-save]").click(); pa.wait_for_timeout(2500)
     say(pa.locator("[data-acct-name]").inner_text() == "Ada L. Reader", "A: the new name is saved")
     pb.goto(BASE + "account.html"); wait_state(pb, "in"); pb.wait_for_timeout(800)
-    pb.locator("[data-acct-signout]").click(); wait_state(pb, "out"); pb.wait_for_timeout(500)
+    pb.locator("[data-acct-signout]").first.click(); wait_state(pb, "out"); pb.wait_for_timeout(500)
     say(pb.locator("[data-acct-out]").is_visible() and "still on this device" in pb.locator("[data-acct-message]").inner_text()
         and pb.locator("[data-acct-out] a[href='login']").is_visible(), "B: Sign out, the reading stays on the device, and Sign in is offered")
-    say(pb.locator(".header li[data-when=out] a[href='login']").is_visible() and pb.locator(".header .button-alt.is--me").is_hidden(),
+    say(pb.locator(".header li[data-when=out] a[href='login']").is_visible() and pb.locator(".header .duo.is--me").is_hidden(),
         "B: the header says Sign in again")
     pa.locator("[data-acct-delete]").click(); pa.wait_for_timeout(300)
     say("again" in pa.locator("[data-acct-delete]").inner_text(), "A: Delete asks to be pressed again")
@@ -334,6 +366,27 @@ with sync_playwright() as p:
     st, _ = http("GET", f"{STORE}/handles/{HANDLE}")
     say(st == 404, f"A's username is free again ({st})")
 
+    # ---------- an account that never chose a username can still be deleted ----------
+    g = br.new_context(viewport={"width": 1440, "height": 900}, service_workers="block")
+    pg = g.new_page(); watch(pg, "G")
+    pg.goto(BASE + "signup.html"); wait_state(pg, "out")
+    email = f"gone{stamp}@example.com"
+    pg.fill("[data-acct-email] input[name=email]", email)
+    pg.fill("[data-acct-email] input[name=password]", PASSWORD)
+    pg.locator("[data-acct-email] button[type=submit]").click()
+    wait_state(pg, "setup", 20000)
+    pg.goto(BASE + "account.html"); wait_state(pg, "setup"); pg.wait_for_timeout(1000)
+    leave = pg.locator("[data-acct-setup-delete]")
+    say(leave.is_visible(), "G: with no username yet, the account can be deleted")
+    leave.click(); pg.wait_for_timeout(300)
+    say("again" in leave.inner_text(), "G: it asks to be pressed again")
+    leave.click(); wait_state(pg, "out", 20000)
+    st, _ = http("POST", f"{AUTH}/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo-key",
+                 {"email": email, "password": PASSWORD, "returnSecureToken": True})
+    say(st == 400, f"G: and it is gone ({st})")
+    g.close()
+
+    say(not refused, f"the security headers refuse nothing the site does: {sorted(set(refused))[:6]}")
     print("errors:", [e for e in errors if "ERR_" not in e] or "none")
     br.close()
 print("failures:", bad)

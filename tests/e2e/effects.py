@@ -34,9 +34,8 @@ def check(page, where, name, read, act, wait=350):
 
 
 def nav_wave(page, where):
-    sel = ".header__nav a"
-    check(page, where, "nav button letters wave", f"document.querySelectorAll('{sel}')[1].querySelector('.split-char')?.style.transform || 'none'",
-          hover(page, sel, 1), 120)
+    check(page, where, "nav button lifts", "getComputedStyle(document.querySelectorAll('.header__nav a')[1]).translate",
+          hover(page, ".header__nav a", 1), 400)
 
 
 def home_effects(page, where):
@@ -47,8 +46,10 @@ def home_effects(page, where):
     book = page.locator(".hero__book.is--main").bounding_box()
     check(page, where, "a hero book leans when clicked", "document.querySelector('.hero__book.is--main').style.transform",
           lambda: page.mouse.click(book["x"] + book["width"] * 0.8, book["y"] + book["height"] / 2), 120)
-    check(page, where, "hero button letters wave", "document.querySelector('.hero [data-button-alt-text] .split-char')?.style.transform || 'none'",
-          hover(page, ".hero .button-alt"), 120)
+    check(page, where, "hero button arrow tears off", "getComputedStyle(document.querySelector('.hero .duo__side')).rotate",
+          hover(page, ".hero .duo"), 500)
+    # the cards fly up into place as the section arrives: let them land, or the pointer goes to where one was
+    page.locator("[data-call-out]").evaluate("e => e.scrollIntoView({ block: 'center' })"); page.wait_for_timeout(2000)
     check(page, where, "how-it-works cards fan out", "[...document.querySelectorAll('[data-call-out-item]')].map(c => c.style.transform).join()",
           hover(page, "[data-call-out-item]", 1), 700)
     check(page, where, "genre covers pop out", "document.querySelectorAll('.genre__img.is--shown').length + '|' + document.querySelector('[data-genre-interaction-box]').style.cssText",
@@ -78,7 +79,7 @@ with sync_playwright() as p:
 
     go(page, ".header__nav a[href='books']")
     nav_wave(page, "All books (after transition)")
-    check(page, "All books (after transition)", "card cover lifts on hover", "getComputedStyle(document.querySelector('.book-card__cover')).translate",
+    check(page, "All books (after transition)", "card cover lifts on hover", "getComputedStyle(document.querySelector('.book-card__cover')).top",
           hover(page, ".book-card"), 700)
 
     page.locator(".book-card").first.click(position={"x": 60, "y": 60}); page.wait_for_timeout(3300)

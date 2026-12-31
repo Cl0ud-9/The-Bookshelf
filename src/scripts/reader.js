@@ -80,7 +80,7 @@ import readerContentCss from "../styles/reader-content.css?url";
     const $ = (sel) => root.querySelector(sel);
     const params = new URLSearchParams(location.search);
     const slug = params.get("book");
-    const info = library[slug];
+    const info = Object.hasOwn(library, slug || "") ? library[slug] : undefined;
     const message = $("[data-reader-message]");
     // No book to open: say so where the title and the pages would be, with the way to one
     const away = (heading, why) => {
@@ -138,7 +138,7 @@ import readerContentCss from "../styles/reader-content.css?url";
     if (gsap) {
       // (set again, the same picture counted as drawn anew, seconds later, as the page's largest)
       const introImg = $("[data-reader-intro-img]");
-      if (!early) introImg.src = `image/covers/${slug}-360.webp`;
+      if (!early) introImg.src = `image/covers/${slug}-360.webp?v=${__COVERS__}`;
       root.classList.add("is--opening");
       entered = Promise.resolve(shown).then(() => new Promise((resolve) => {
         if (closed) return;
@@ -310,6 +310,7 @@ import readerContentCss from "../styles/reader-content.css?url";
       const box = rendition?.manager?.container;
       if (closed || !box || Math.abs(box.scrollLeft - x) < 2) return;
       box.scrollLeft = x;
+      rest = box.scrollLeft;
       await rendition.reportLocation();
     };
     // epub.js finds the page a place is on from where the place lies, and a place at the very top of a page (often the
@@ -598,6 +599,30 @@ import readerContentCss from "../styles/reader-content.css?url";
       doc.querySelectorAll("[style]").forEach((el) => fix(el.style));
     };
 
+    // Turning pages, only the reader moves the book. The browser moves it too: dragging a selection near an edge scrolls
+    // the columns sideways, which left you on another page, or halfway between two. Such a scroll is undone while words
+    // are chosen; otherwise (a link reached with Tab, a word found by the browser) it goes to that page's edge.
+    let rest = 0; // where the reader last put the book
+    const wordsChosen = () => ctx.selecting() || Boolean(rendition?.getContents?.().some((c) => {
+      const chosen = c.window?.getSelection?.();
+      return chosen && !chosen.isCollapsed;
+    }));
+    const keepPage = () => {
+      const box = rendition?.manager?.container;
+      const page = rendition?.manager?.layout?.delta;
+      if (closed || layout === "scroll" || !box || !page || Math.abs(box.scrollLeft - rest) < 2) return;
+      if (wordsChosen()) { box.scrollLeft = rest; return; }
+      const edge = Math.round(box.scrollLeft / page) * page;
+      if (Math.abs(box.scrollLeft - edge) > 2) box.scrollLeft = edge;
+      rest = box.scrollLeft;
+    };
+    // the frames around the pages are never meant to scroll at all, and the browser scrolls those for a selection too
+    const keepStill = (event) => {
+      const el = event.target;
+      if (el === view || el === pages) { if (el.scrollLeft) el.scrollLeft = 0; if (el.scrollTop) el.scrollTop = 0; }
+    };
+    root.addEventListener("scroll", keepStill, { capture: true, passive: true });
+
     const makeRendition = () => {
       const scrolled = layout === "scroll";
       rendition = book.renderTo(view, scrolled
@@ -649,7 +674,12 @@ import readerContentCss from "../styles/reader-content.css?url";
         }
         ["scrollBy", "scrollTo"].forEach((name) => {
           const own = manager?.[name]?.bind(manager);
-          if (own) manager[name] = (...args) => { ownScrollAt = performance.now(); return own(...args); };
+          if (own) manager[name] = (...args) => {
+            ownScrollAt = performance.now();
+            const done = own(...args);
+            if (manager.container) rest = manager.container.scrollLeft;
+            return done;
+          };
         });
         // When a chapter above the one on screen is added or grows, the browser keeps the words still by itself
         // (scroll anchoring), except at the very top of the book; epub.js then moved the scroll by its height as well,
@@ -664,6 +694,7 @@ import readerContentCss from "../styles/reader-content.css?url";
       rendition.on("rendered", (section, v) => {
         v?.iframe?.setAttribute("title", `${info.title}, by ${info.author}`);
         if (v?.iframe) { styled.add(v.iframe); grown.observe(v.iframe); }
+        rendition.manager?.container?.addEventListener("scroll", keepPage, { passive: true }); // (added once)
         settle();
         nudge();
       });
@@ -677,6 +708,11 @@ import readerContentCss from "../styles/reader-content.css?url";
         doc.addEventListener("touchcancel", touchCancel);
         ["touchstart", "touchmove", "wheel", "keydown"].forEach((type) => doc.addEventListener(type, handled, { passive: true }));
         doc.addEventListener("mousemove", pointerMoved, { passive: true });
+        // nor is the chapter's own page scrolled sideways inside its frame
+        doc.addEventListener("scroll", () => {
+          if (layout === "scroll") return;
+          [doc.documentElement, doc.body].forEach((el) => { if (el?.scrollLeft) el.scrollLeft = 0; });
+        }, { capture: true, passive: true });
       });
       rendition.on("click", (event) => {
         // on a phone a tap on the page brings the bars back, or sends them away; not a tap on a highlight (which opens
@@ -686,8 +722,8 @@ import readerContentCss from "../styles/reader-content.css?url";
         const phonePages = root.classList.contains("is--phone-pages");
         // A tap the page leaves alone is Chrome's on Android: with Touch to Search on, it picks out the word under
         // your finger and opens a search bar, and the page did not turn. Every tap on the words is the reader's.
-        if (!event.target.closest?.("a, button, input, textarea, select, label, summary")) event.preventDefault();
-        if ((layout === "scroll" || phonePages) && !panelOpen() && !event.target.closest?.("a") && !String(event.view?.getSelection?.() || "")) {
+        if (!event.target.closest?.("a[href], button, input, textarea, select, label, summary")) event.preventDefault();
+        if ((layout === "scroll" || phonePages) && !panelOpen() && !event.target.closest?.("a[href]") && !String(event.view?.getSelection?.() || "")) {
           const frame = event.view?.frameElement?.getBoundingClientRect();
           const box = view.getBoundingClientRect();
           const x = frame ? frame.left + event.clientX - box.left : box.width / 2;
@@ -698,7 +734,7 @@ import readerContentCss from "../styles/reader-content.css?url";
             else if (phonePages && x > box.width * 0.72) turn(1, y);
             else root.classList.toggle("is--immersive");
           }, 0);
-        } else if (layout !== "scroll" && finePointer.matches && !panelOpen() && !wasSelecting && !event.target.closest?.("a")
+        } else if (layout !== "scroll" && finePointer.matches && !panelOpen() && !wasSelecting && !event.target.closest?.("a[href]")
           && !String(event.view?.getSelection?.() || "")) {
           // with a mouse, a click near the outer edge of a page turns it (see pointerMoved)
           const { x, y, width } = pointerAt(event);
@@ -1062,7 +1098,7 @@ import readerContentCss from "../styles/reader-content.css?url";
       markFinished();
       closePanels();
       root.classList.remove("is--immersive");
-      $("[data-reader-end-cover]").src = `image/covers/${slug}-360.webp`;
+      $("[data-reader-end-cover]").src = `image/covers/${slug}-360.webp?v=${__COVERS__}`;
       $("[data-reader-end-book]").textContent = info.title;
       $("[data-reader-end-page]").href = `book-${slug}`;
       saveTime();
@@ -1079,7 +1115,7 @@ import readerContentCss from "../styles/reader-content.css?url";
         const cover = new Image(180, 270);
         cover.alt = "";
         cover.loading = "lazy";
-        cover.src = `image/covers/${other}-360.webp`;
+        cover.src = `image/covers/${other}-360.webp?v=${__COVERS__}`;
         const title = document.createElement("span");
         title.textContent = library[other].title;
         const by = document.createElement("span");
@@ -1594,6 +1630,7 @@ import readerContentCss from "../styles/reader-content.css?url";
       if (!rendition || layout === "scroll") return undefined;
       readOn();
       if (!canTurn(dir)) return undefined;
+      ctx.emit("turn"); // words chosen on this page are let go
       // with reduced motion the pages simply change, but still one at a time
       if (!gsap) {
         if (turning) { queued = Math.max(-10, Math.min(10, queued + dir)); return undefined; }
@@ -1744,7 +1781,7 @@ import readerContentCss from "../styles/reader-content.css?url";
       // opens); a long press, a tap that ends a choice of words, and a tap on a link are left to the browser.
       const words = event.view?.getSelection?.();
       if (d.state === "maybe" && performance.now() - d.at < 400 && !String(words || "")
-        && !event.target.closest?.("a, button, input, textarea, select, label, summary") && event.view) {
+        && !event.target.closest?.("a[href], button, input, textarea, select, label, summary") && event.view) {
         event.preventDefault();
         const t = event.changedTouches[0];
         event.target.dispatchEvent(new event.view.MouseEvent("click", {
@@ -1768,7 +1805,13 @@ import readerContentCss from "../styles/reader-content.css?url";
     $("[data-reader-prev]").addEventListener("click", prev);
     $("[data-reader-next]").addEventListener("click", next);
     function keys(event) {
-      if (event.key === "Escape") { closePanels(); ctx.emit("escape"); }
+      if (event.key === "Escape") {
+        // the keyboard goes back to the button that opened the panel
+        const opener = toggles().find((t) => t.getAttribute("aria-expanded") === "true");
+        closePanels();
+        opener?.focus();
+        ctx.emit("escape");
+      }
       // (Alt with an arrow is the browser's Back and Forward, not a page turn)
       if (layout === "scroll" || event.altKey || event.ctrlKey || event.metaKey || event.target.closest?.("input, textarea, [contenteditable]")) return;
       if (event.key === "ArrowLeft") prev();
@@ -1927,7 +1970,8 @@ import readerContentCss from "../styles/reader-content.css?url";
     start.then((first) => {
       opened = first;
       quietUntil = performance.now() + 1500; // the book laying itself out is not you scrolling
-      return show(first);
+      // a saved place the book can't find (from a damaged backup, or a changed edition) opens at the story instead
+      return show(first).catch(() => firstPage().then((page) => show(page)));
     }).then(() => {
       clearTimeout(patience);
       if (failed) return;
@@ -1958,6 +2002,7 @@ import readerContentCss from "../styles/reader-content.css?url";
       clearInterval(watchdog);
       clearTimeout(scrollStop);
       view.removeEventListener("scroll", onScrollEnd, { capture: true });
+      root.removeEventListener("scroll", keepStill, { capture: true });
       document.removeEventListener("visibilitychange", awakeNow);
       wake?.release().catch(() => {});
       watchLayers.disconnect();

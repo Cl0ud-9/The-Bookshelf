@@ -22,7 +22,7 @@ const sortTitle = plain(b.title).replace(/^the /, "").replace(/^a /, "");
 <article class={`book-card ${extra}`} id={`book-${slug}`} data-age={b.age} style={`--card:var(--${b.colour});--ink:${ink(b.colour)}`} data-search={search} data-genres={b.genres.map(slugify).join(" ")} data-book-kind={b.kind} data-moods={b.moods.map(slugify).join(" ")} data-collections={b.collections.join(" ")} data-minutes={b.minutes} data-rank={b.popularity || 9999} data-words={b.words} data-title={sortTitle} data-books-slider-item>
   <div class="book-card__cover"><Cover slug={slug} sizes={sizes} lazy={lazy} /></div>
   <Tags genres={b.genres} card={b.colour} />
-  <Heading class="book-card__title" style={`--fit:${fit(b.title)}`}><a class="book-card__link" href={bookUrl(slug)} draggable="false">{b.title}</a></Heading>
+  <Heading class={`book-card__title${b.title.length > 22 ? " is--long" : ""}`} style={`--fit:${fit(b.title)}`}><a class="book-card__link" href={bookUrl(slug)} draggable="false">{b.title}</a></Heading>
   <p class="book-card__author">{b.author}</p>
   <p class="book-card__time"><Icon name="clock" /><span><span class="sr-only">Reading time: </span>{shortTime(b.minutes)}</span></p>
   <p class="book-card__hook">{b.abstract}</p>

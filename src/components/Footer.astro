@@ -1,5 +1,5 @@
 ---
-import ButtonAlt from "./ButtonAlt.astro";
+import DuoButton from "./DuoButton.astro";
 import Icon from "./Icon.astro";
 import { ACCOUNTS, SITE } from "../lib/config";
 
@@ -12,9 +12,8 @@ const FEED = `${SITE}feed.xml`;
       <div class="footer__form">
         <h2 class="footer__form-title">New on the shelf</h2>
         <p class="footer__text">A new book of the month on the first of every month. Follow it in a feed reader and it comes to you, with nothing to sign up for here.</p>
-        <div class="footer__field footer__follow">
-          <ButtonAlt href={`https://feedly.com/i/subscription/feed/${encodeURIComponent(FEED)}`} text="Follow on Feedly" colour="yellow" rel="noopener" />
-          <p class="footer__follow-more">Or <a href={`https://www.inoreader.com/?add_feed=${encodeURIComponent(FEED)}`} rel="noopener">Inoreader</a>, or any other reader: <button class="footer__copy" type="button" data-copy-feed={FEED}>copy the feed address</button></p>
+        <div class="footer__field">
+          <DuoButton href={`https://feedly.com/i/subscription/feed/${encodeURIComponent(FEED)}`} text="Follow on Feedly" colour="yellow" target="_blank" rel="noopener" />
         </div>
       </div>
       <nav class="footer__nav" aria-label="Footer">

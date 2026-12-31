@@ -66,7 +66,8 @@ self.addEventListener("fetch", (event) => {
       const fresh = fetch(request).then((response) => {
         if (response.ok) cache.put(request, response.clone()).then(() => trim(IMAGES, 300));
         return response;
-      }).catch(() => kept);
+      // offline with a cover kept before it was drawn again: that one is better than none
+      }).catch(() => kept || cache.match(request, { ignoreSearch: true }));
       return kept || fresh;
     }));
     return;

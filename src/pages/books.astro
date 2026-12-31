@@ -7,30 +7,45 @@ import { COLLECTIONS, GENRES, LENGTHS, LIBRARY, MOODS, NONFICTION } from "../lib
 import { slugify } from "../lib/text";
 
 const count = LIBRARY.length;
-// Only the first cards are in the page, the most read; the rest are built from catalogue.json as they are scrolled to
+// The books come a page at a time. The first page, the most read, is in the HTML; the others are built from catalogue.json
 // (scripts/app.js, catalogue), so the page does not grow with the shelf
-const FIRST = 48;
+const FIRST = 24;
 ---
 <Base name="books" path="books" title="All books | The Bookshelf" description={`All ${count} free classics on the Bookshelf, searchable by title, author and genre.`} theme="pale-blue">
-<HeroXs tint="pale-blue" shapes="soft-blue" title="All books" note="Go on, pick three">All {count} classics in one place, every one of them free. Search by title, author or genre.</HeroXs>
+<HeroXs slim tint="pale-blue" shapes="soft-blue" title="All books" note="Go on, pick three">All {count} classics in one place, every one of them free. Search by title, author or genre.</HeroXs>
 <section class="catalogue" aria-label="Find a book" data-search-root>
-  <form class="search" role="search" data-search-form>
-    <label class="field is--icon is--pill search__field"><Icon name="search" class="icon field__icon" /><input class="field__input" type="search" id="search-box" placeholder=" " autocomplete="off" enterkeyhint="search" data-search-input><span class="field__label">Search titles, authors or genres</span></label>
-  </form>
-  <div class="kinds" role="group" aria-label="Fiction or non-fiction" data-segmented>
-    <button type="button" class="kinds__button" aria-pressed="true" data-kind="">All books</button>
-    <button type="button" class="kinds__button" aria-pressed="false" data-kind="fiction">Fiction</button>
-    <button type="button" class="kinds__button" aria-pressed="false" data-kind="nonfiction">Non-fiction</button>
+  <!-- One slim bar, so the books are on the first screen; the choices open from Filters, and each one made shows as a tag -->
+  <div class="catalogue__top">
+    <div class="toolbar">
+      <form class="search" role="search" data-search-form>
+        <label class="field is--icon is--pill search__field"><Icon name="search" class="icon field__icon" /><input class="field__input" type="search" id="search-box" placeholder=" " autocomplete="off" enterkeyhint="search" data-search-input><span class="field__label">Search titles, authors or genres</span></label>
+      </form>
+      <button type="button" class="toolbar__filters" aria-expanded="false" aria-controls="filters" data-filters-toggle>
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6"/></svg>
+        Filters <span class="toolbar__count" data-filters-count hidden></span>
+      </button>
+      <label class="field is--select is--pill sorter__field toolbar__sort"><select class="field__input" id="sort-books" data-sort>
+        <option value="rank">Most read</option><option value="title">Title, A to Z</option>
+        <option value="short">Shortest first</option><option value="long">Longest first</option>
+      </select><span class="field__label">Sort by</span></label>
+    </div>
+    <div class="filters" id="filters" data-filters>
+      <div class="kinds" role="group" aria-label="Fiction or non-fiction" data-segmented>
+        <button type="button" class="kinds__button" aria-pressed="true" data-kind="">All books</button>
+        <button type="button" class="kinds__button" aria-pressed="false" data-kind="fiction">Fiction</button>
+        <button type="button" class="kinds__button" aria-pressed="false" data-kind="nonfiction">Non-fiction</button>
+      </div>
+      <ul class="chips" aria-label="Filter by genre">{GENRES.map((g) => <li><button type="button" class="chip" aria-pressed="false" data-genre={slugify(g)} data-chip-kind={(NONFICTION as readonly string[]).includes(g) ? "nonfiction" : "fiction"}>{g}</button></li>)}{Object.entries(COLLECTIONS).map(([key, label]) => <li><button type="button" class="chip is--collection" aria-pressed="false" data-collection={key}>{label}</button></li>)}</ul>
+      <div class="sorter">
+        <label class="field is--select is--pill sorter__field"><select class="field__input" id="mood-books" data-mood><option value="">Any mood</option>{MOODS.map((m) => <option value={slugify(m)}>{m}</option>)}</select><span class="field__label">Mood</span></label>
+        <label class="field is--select is--pill sorter__field"><select class="field__input" id="length-books" data-length><option value="">Any length</option>{LENGTHS.map(([key, label]) => <option value={key}>{label}</option>)}</select><span class="field__label">Length</span></label>
+        <label class="field is--select is--pill sorter__field"><select class="field__input" id="age-books" data-age-filter><option value="">Any age</option><option value="0">For all ages</option><option value="10">Fine from 10</option><option value="13">Fine from 13</option></select><span class="field__label">Age</span></label>
+      </div>
+      <button type="button" class="filters__done" data-filters-done>Show the books</button>
+    </div>
   </div>
-  <ul class="chips" aria-label="Filter by genre">{GENRES.map((g) => <li><button type="button" class="chip" aria-pressed="false" data-genre={slugify(g)} data-chip-kind={(NONFICTION as readonly string[]).includes(g) ? "nonfiction" : "fiction"}>{g}</button></li>)}{Object.entries(COLLECTIONS).map(([key, label]) => <li><button type="button" class="chip is--collection" aria-pressed="false" data-collection={key}>{label}</button></li>)}</ul>
-  <div class="sorter">
-    <label class="field is--select is--pill sorter__field"><select class="field__input" id="mood-books" data-mood><option value="">Any mood</option>{MOODS.map((m) => <option value={slugify(m)}>{m}</option>)}</select><span class="field__label">Mood</span></label>
-    <label class="field is--select is--pill sorter__field"><select class="field__input" id="length-books" data-length><option value="">Any length</option>{LENGTHS.map(([key, label]) => <option value={key}>{label}</option>)}</select><span class="field__label">Length</span></label>
-    <label class="field is--select is--pill sorter__field"><select class="field__input" id="age-books" data-age-filter><option value="">Any age</option><option value="0">For all ages</option><option value="10">Fine from 10</option><option value="13">Fine from 13</option></select><span class="field__label">Age</span></label>
-    <label class="field is--select is--pill sorter__field"><select class="field__input" id="sort-books" data-sort>
-      <option value="rank">Most read</option><option value="title">Title, A to Z</option>
-      <option value="short">Shortest first</option><option value="long">Longest first</option>
-    </select><span class="field__label">Sort by</span></label>
+  <div class="picked-filters" data-picked-filters hidden>
+    <ul class="picked-filters__list" aria-label="Filters chosen" data-picked-list></ul>
     <button type="button" class="sorter__clear" data-clear-filters hidden>Clear filters</button>
   </div>
   <h2 class="sr-only">Books</h2>
@@ -39,6 +54,8 @@ const FIRST = 48;
     {LIBRARY.slice(0, FIRST).map((b) => <BookCard slug={b.slug} sizes="(max-width: 767px) 80vw, (max-width: 991px) 40vw, 20em" />)}
   </div>
   <div class="catalogue__more" data-search-more aria-hidden="true"></div>
+  <p class="catalogue__end" data-search-end hidden><strong>You’ve reached the end of the shelf… for now ✦</strong><span>New books land most mornings. Come back soon, there’s always another page on the way.</span></p>
+  <nav class="pager" aria-label="Pages of books" data-pager hidden></nav>
   <noscript><p class="catalogue__empty">Showing the {FIRST} most read of {count} books. Turn on JavaScript to search and see them all.</p></noscript>
   <p class="catalogue__empty" data-search-empty hidden>No books match. Try another word, or clear the filters.</p>
 </section>

@@ -9,18 +9,91 @@ The format follows [Keep a Changelog](https://keepachangelog.com), and the versi
 
 ### Added
 
+- The book-of-the-month feed carries each book's cover, and the site's icon.
+- The daily update chooses more books of the month when fewer than three months are left.
+- An account that never chose a username can be deleted from the page where it would choose one.
+- Firebase App Check, switched on by putting a key in the accounts settings.
+- The gift on the home page can be untied: confetti, the book stands up straight, and it can be read from there.
+- The words of the line of the day arrive one by one as you reach it.
 - A new opening for the home page: little books spring from a big one and turn into the Bookshelf logo, which flies to
   its place in the header. It plays each time the page is opened or refreshed, and a tap or a key skips it.
 
 ### Changed
 
+- The book of the month and the line of the day follow the reader's own date, without waiting for the site to be rebuilt.
+  Each day's line comes from a different book than the day before.
+- The footer follows the feed in Feedly only.
+- Buttons dip a little when pressed, without springing back.
+- All books shows 24 books a page, with numbered pages, in place of a list that grew as you scrolled and slowed the
+  page to a few frames a second. The last row sits in the middle.
+- The source code button is a paper button like the others, with a tag that drops when you point at it.
+- While a page change covers the screen the scrollbar takes the cover's colour, and pages no longer shift as it comes
+  and goes.
+- The opening no longer waits for the page's pictures before it starts, and start-up is split in two, so a slow phone
+  answers sooner.
+- Firebase 13.5, Astro 7.5 and a patched XML parser.
+- A book page's details are drawn as sticker cards, its description is set in the book face, and "Before you start" and
+  "Lines worth knowing" look like taped-down cards. Feedly opens in a new tab.
 - Every Project Gutenberg book without old artwork has a cover of its own, with drawings for what the book is about,
   where books of a genre used to share one picture.
 - The 21 covers made by hand for the site now have drawings of their books too, in the same design.
 - Long catalogue titles are shortened to the book's name (125 books).
+- All books shows the books first: search, a Filters button and the sort order, with the filters in a panel and each
+  chosen one as a tag that removes it.
+- Book summaries on the cards and in Book of the month are handwritten, as on the book pages.
+- “Open the book” on a card is a button, and links in running text are underlined in colour.
+- Search, filters, FAQ rows, topic tags and the smaller buttons have the same ink edge and block shadow as the main ones.
+- On the home page’s shelf, the line and button that pop out rest at the foot of the card.
+- Stray confetti no longer sits in the top left corner of the screen.
+- Line of the day shows the cover of the book it is from.
+- Cards stay a similar height: long titles are a size smaller, tags take one line and summaries at most three.
+- The gift book is tied off to one side with a gift tag, so its title can be read.
+- The “Book of the month” tag has a star, where it showed a blank square.
+- Questions open and close in one movement, without a small jump at the end.
+- The filters panel and the reader's panels, pop-ups and messages now animate closed as well as open.
+- Sign out is in the menu and at the top of the account page, not only at its foot.
+- Why the Bookshelf: the five tags sit slanted and spread round the badge, shy away from the mouse and wobble when tapped.
+- Drop-down lists are styled like the rest of the site, in browsers that allow it.
+- Arriving at a part of another page, such as All your notes, glides there smoothly.
+- On a touch screen, buttons play their animation when pressed, no longer by themselves as they scroll into view.
+- Buttons are new: letterpress blocks in the reading serif. A two-part one tears its arrow off under the pointer, and on
+  white and black ones a marker goes over the words. Genre tags carry their genre’s drawing.
+
+- Pointed at, a book on the home page’s first shelf pops out of its card: shapes for its genre above, a line to draw you
+  in below and a button straight to the first page.
+- A book’s page starts higher, with the author, price, reading time and length laid out as a byline, a library date card, e-readers, a pocket for offline reading and the audiobook.
+- Keeping a book offline and listening to it are a matching pair, beside the e-readers on a wide screen.
+- On that shelf the summary is kept short, and left out on short screens.
+- The cards under “You might also like” are the size of the home page’s.
+- The bookmark under the current page’s button hangs far enough to be seen.
+- Headings keep their line breaks while they animate in, instead of jumping when they finish.
+- The header’s buttons tilt less, so that they stay on the screen.
+
+### Security
+
+- Pages can no longer be framed by other sites, and are sent with a content policy, HTTPS-only and permissions headers.
+- Database rules: one username per account, size and type limits on notes and reader pages, and a reader page that was
+  turned off cannot be published again by a device that has not heard. (The rules are published by hand.)
+- Workflows: only main is deployed, and the grow run's write token is given to its push alone.
 
 ### Fixed
 
+- Buttons and cards no longer flicker when the pointer is at their edge.
+- A card of words no longer blurs and sharpens when pointed at: it keeps its tilt and only lifts.
+- The last page of All books says that more books are on the way.
+- The home shelf's pop-outs animate also when a card is scrolled under a still pointer.
+- The ribbons of words are no longer cut off on wide screens.
+- A cover that fails to download is asked for again.
+
+- The From India and Non-fiction tags on the home page now filter All books.
+- Page changes no longer flash white before the new page's colour appears, and headings already being read are no
+  longer hidden to animate in again.
+- Redrawn covers are no longer shown in their old form from the browser's saved copy.
+- Long genre names, card summaries and the menu fit small screens, and the menu's Close button sits where Menu was.
+- Book descriptions and summaries no longer use long dashes.
+- The reader on phones: press and hold a word to choose it, and drag the handles to stretch it. The phone's own
+  menus no longer cover the tools, and choosing words no longer jumps pages or leaves a page halfway across.
+- Project Gutenberg books no longer show whole pages of text in the link colour, and tapping that text turns the page.
 - The reader: held or rapid arrow keys no longer skip pages, the place is kept through resizing and rotating, pages are
   no longer cut off on an upright tablet, a swipe no longer leaves the book, and an unknown book address says so.
 - The footer's last line is no longer hidden behind the large wordmark on the Genres page.

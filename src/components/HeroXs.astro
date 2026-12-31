@@ -10,10 +10,12 @@ interface Props {
   shapes: string;
   title: string;
   note: string;
+  /** shorter, for a page whose content should be on the first screen */
+  slim?: boolean;
 }
-const { tint, shapes, title, note } = Astro.props;
+const { tint, shapes, title, note, slim = false } = Astro.props;
 ---
-<section class={`hero-xs is--${tint}`} data-intro-page aria-labelledby="page-title">
+<section class={`hero-xs is--${tint}${slim ? " is--slim" : ""}`} data-intro-page aria-labelledby="page-title">
   <BgShapes paths={[[`is--${shapes}`, BLOB_A], [`is--${shapes}`, BLOB_B]]} class="hero-xs__shapes" small />
   <h1 class="hero-xs__title heading-l" id="page-title" data-hero-title>{title}</h1>
   <p class="hero-xs__text" data-hero-paragraph><slot /></p>

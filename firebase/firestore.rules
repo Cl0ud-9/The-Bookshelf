@@ -14,16 +14,31 @@ service cloud.firestore {
         && !(h in ['admin', 'administrator', 'bookshelf', 'thebookshelf', 'support', 'help', 'moderator', 'mod', 'root',
                    'system', 'null', 'undefined', 'anonymous', 'official', 'staff', 'team', 'cloud9', 'cl0ud9', 'me', 'you',
                    'account', 'reader'])
-        && !h.replace('_', ' ').matches('(?i).*\\b(\\w*fuck\\w*|cunts?|shit(s|ty|head)?|whores?|sluts?|bitch\\w*|nigg(a|er)\\w*|fagg?ots?|nazis?|hitler|retard(s|ed)?|porn\\w*|rapists?)\\b.*');
+        && !h.replace('_', ' ').matches('(?is).*\\b(\\w*fuck\\w*|cunts?|shit(s|ty|head)?|whores?|sluts?|bitch\\w*|nigg(a|er)\\w*|fagg?ots?|nazis?|hitler|retard(s|ed)?|porn\\w*|rapists?)\\b.*');
     }
     function goodName(n) {
       return n is string && n.size() >= 1 && n.size() <= 40
-        && !n.matches('(?i).*\\b(\\w*fuck\\w*|cunts?|shit(s|ty|head)?|whores?|sluts?|bitch\\w*|nigg(a|er)\\w*|fagg?ots?|nazis?|hitler|retard(s|ed)?|porn\\w*|rapists?)\\b.*');
+        && n.matches("^[\\p{L}\\p{M}][\\p{L}\\p{M} .'’-]*$")
+        && !n.matches('(?is).*\\b(\\w*fuck\\w*|cunts?|shit(s|ty|head)?|whores?|sluts?|bitch\\w*|nigg(a|er)\\w*|fagg?ots?|nazis?|hitler|retard(s|ed)?|porn\\w*|rapists?)\\b.*');
     }
     function goodColour(c) { return c in ['', 'yellow', 'orange', 'magenta', 'cyan', 'violet', 'periwinkle', 'pale-green', 'olive']; }
     function goodMark(m) { return m in ['', 'book', 'star', 'moon', 'sun', 'leaf', 'feather', 'coffee', 'cat']; }
     function owns(handle) {
       return getAfter(/databases/$(database)/documents/handles/$(handle)).data.uid == request.auth.uid;
+    }
+
+    // One username each: a changed or removed account may not leave its old name taken
+    function released(handle) { return !existsAfter(/databases/$(database)/documents/handles/$(handle)); }
+    // A highlighted line on a reader page. Rules cannot loop, so each of the twelve places is checked by name
+    function goodLine(lines, i) {
+      return lines.size() <= i || (lines[i] is map && lines[i].keys().hasOnly(['book', 'text', 'style'])
+        && lines[i].text is string && lines[i].text.size() <= 600
+        && lines[i].book is string && lines[i].book.size() <= 100);
+    }
+    function goodLines(l) {
+      return l is list && l.size() <= 12
+        && goodLine(l, 0) && goodLine(l, 1) && goodLine(l, 2) && goodLine(l, 3) && goodLine(l, 4) && goodLine(l, 5)
+        && goodLine(l, 6) && goodLine(l, 7) && goodLine(l, 8) && goodLine(l, 9) && goodLine(l, 10) && goodLine(l, 11);
     }
 
     // A username belongs to whoever took it first; anyone may look one up (to see if it is free, or open a reader page)
@@ -32,13 +47,17 @@ service cloud.firestore {
       allow create: if signedIn() && goodHandle(handle)
         && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('handle', '') == handle
         && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid;
-      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid
+        && !existsAfter(/databases/$(database)/documents/profiles/$(handle));
     }
 
     // Each reader's own account: their profile, their place in each book and their reading time. Only they can see it.
     match /users/{uid} {
-      allow read, delete: if me(uid);
+      allow read: if me(uid);
+      allow delete: if me(uid) && (resource == null || !('handle' in resource.data) || released(resource.data.handle));
       allow create, update: if me(uid)
+        && (resource == null || !('handle' in resource.data) || request.resource.data.get('handle', '') == resource.data.handle
+            || released(resource.data.handle))
         && request.resource.data.keys().hasOnly(['handle', 'name', 'colour', 'mark', 'since', 'public', 'showLines',
                                                    'places', 'devices', 'prefs', 'updated'])
         && (!('handle' in request.resource.data) || (goodHandle(request.resource.data.handle) && owns(request.resource.data.handle)))
@@ -46,9 +65,10 @@ service cloud.firestore {
         && (!('public' in request.resource.data) || request.resource.data.public is bool)
         && (!('colour' in request.resource.data) || goodColour(request.resource.data.colour))
         && (!('mark' in request.resource.data) || goodMark(request.resource.data.mark))
-        && (!('places' in request.resource.data) || request.resource.data.places is map)
+        && (!('places' in request.resource.data) || request.resource.data.places is map && request.resource.data.places.size() <= 3000)
         && (!('prefs' in request.resource.data) || (request.resource.data.prefs is map && request.resource.data.prefs.size() <= 4))
-        && (!('devices' in request.resource.data) || (request.resource.data.devices is map && request.resource.data.devices.size() <= 50));
+        && (!('devices' in request.resource.data) || (request.resource.data.devices is map && request.resource.data.devices.size() <= 50))
+        && request.resource.data.get('since', 0) is number && request.resource.data.get('updated', 0) is number;
 
       // Their highlights and notes (a removed one is kept as { deleted: true } so other devices remove it too)
       match /notes/{note} {
@@ -57,11 +77,22 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['id', 'book', 'cfi', 'text', 'prefix', 'suffix', 'style', 'note', 'chapter',
                                                      'percent', 'created', 'updated', 'synced', 'deleted'])
           && request.resource.data.synced == request.time
-          && (request.resource.data.get('deleted', false) == true
+          && ((request.resource.data.get('deleted', false) == true
+                && request.resource.data.keys().hasOnly(['deleted', 'updated', 'synced'])
+                && request.resource.data.updated is number)
               || (request.resource.data.book is string && request.resource.data.book.size() <= 100
                   && request.resource.data.text is string && request.resource.data.text.size() <= 5000
                   && request.resource.data.get('note', '') is string && request.resource.data.get('note', '').size() <= 10000
-                  && request.resource.data.style in ['yellow', 'green', 'blue', 'pink', 'underline', 'bookmark']));
+                  && request.resource.data.style in ['yellow', 'green', 'blue', 'pink', 'underline', 'bookmark']
+                  && request.resource.data.get('cfi', '') is string && request.resource.data.get('cfi', '').size() <= 2000
+                  && request.resource.data.get('prefix', '') is string && request.resource.data.get('prefix', '').size() <= 200
+                  && request.resource.data.get('suffix', '') is string && request.resource.data.get('suffix', '').size() <= 200
+                  && request.resource.data.get('chapter', '') is string && request.resource.data.get('chapter', '').size() <= 1000
+                  && request.resource.data.get('id', '') is string && request.resource.data.get('id', '').size() <= 64
+                  // numbers are numbers: a long string here would be storage by the back door
+                  && request.resource.data.get('percent', 0) is number
+                  && request.resource.data.get('created', 0) is number
+                  && request.resource.data.get('updated', 0) is number));
       }
     }
 
@@ -69,14 +100,19 @@ service cloud.firestore {
     match /profiles/{handle} {
       allow get: if true;
       allow create, update: if signedIn() && request.resource.data.uid == request.auth.uid && owns(handle)
+        // a page turned off stays off, and lines show only if their owner says so, whatever an old tab believes
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('public', false) == true
+        && (request.resource.data.lines.size() == 0
+            || getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('showLines', false) == true)
         && request.resource.data.handle == handle && goodName(request.resource.data.name)
         && request.resource.data.keys().hasOnly(['uid', 'handle', 'name', 'colour', 'mark', 'since', 'seconds', 'reading',
                                                    'finished', 'lines', 'updated'])
         && goodColour(request.resource.data.get('colour', '')) && goodMark(request.resource.data.get('mark', ''))
         && request.resource.data.get('seconds', 0) is number
+        && request.resource.data.get('since', 0) is number && request.resource.data.get('updated', 0) is number
         && request.resource.data.reading is list && request.resource.data.reading.size() <= 12
         && request.resource.data.finished is list && request.resource.data.finished.size() <= 200
-        && request.resource.data.lines is list && request.resource.data.lines.size() <= 12;
+        && goodLines(request.resource.data.lines);
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
   }

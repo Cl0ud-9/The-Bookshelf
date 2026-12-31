@@ -1,0 +1,37 @@
+---
+// The book of the month, as it is for the month of `date`. The home page draws the month it was built in and keeps the
+// months around it in <template>s, so the reader's own date decides which shows (scripts/app.js, monthlyPick)
+import Cover from "./Cover.astro";
+import DuoButton from "./DuoButton.astro";
+import Tags from "./Tags.astro";
+import { BOOK, bookOfTheMonth, bookUrl, monthKey, pickFor } from "../lib/library";
+import { SPARKLE, about, burst, capital, thousands } from "../lib/text";
+
+const { date } = Astro.props as { date: Date };
+const spot = BOOK[bookOfTheMonth(date)];
+const month = date.toLocaleString("en-US", { month: "long" });
+// why it was chosen (pipeline/picks.py), or for a month without a reason written down, how picks are made
+const why = pickFor(monthKey(date))?.why || "from the most read classics on the shelf.";
+---
+<section class="spotlight" aria-labelledby="spot-title" data-momentum-hover data-age={spot.age} data-month={monthKey(date)}>
+  <h2 class="spotlight__title heading-l" id="spot-title">Book of the month</h2>
+  <p class="spotlight__text">{month}’s pick: {why[0].toLowerCase() + why.slice(1)} A new one on the first of every month.</p>
+  <div class="spotlight__frame">
+    <p class="spotlight__quote is--left accent-note" data-handwritten-text-inview>{`“${spot.opening}”`}</p>
+    <span class="spotlight__sticker is--moon" data-momentum-hover-element aria-hidden="true"><span data-momentum-hover-target><svg viewBox="0 0 100 100"><mask id="spot-moon"><rect width="100" height="100" fill="#fff" /><circle cx="64" cy="38" r="34" fill="#000" /></mask><circle cx="50" cy="50" r="42" fill="var(--yellow)" mask="url(#spot-moon)" /></svg></span></span>
+    <span class="spotlight__sticker is--star" data-momentum-hover-element aria-hidden="true"><span data-momentum-hover-target><svg viewBox="-12 -12 24 24"><path d={SPARKLE} fill="var(--magenta)" /></svg></span></span>
+    <span class="spotlight__sticker is--seal" data-momentum-hover-element aria-hidden="true"><span data-momentum-hover-target><svg viewBox="0 0 100 100"><path d={burst(18, 50, 44)} fill="var(--violet)" /><text x="50" y="47" text-anchor="middle">This</text><text x="50" y="66" text-anchor="middle">month</text></svg></span></span>
+    <article class="spotlight__card">
+      <div class="spotlight__cover"><Cover slug={spot.slug} sizes="(max-width: 991px) 60vw, 20em" /></div>
+      <Tags genres={[...spot.genres.slice(0, 1), "Book of the month"]} />
+      <h3 class="spotlight__book">{spot.title}</h3>
+      <p class="spotlight__book-text">{spot.abstract} By {spot.author}.</p>
+      <DuoButton href={bookUrl(spot.slug)} text="Open the book" size="small" />
+    </article>
+    <aside class="spotlight__facts" aria-label="Inside the book">
+      <h4>Inside</h4>
+      <p>{capital(about(spot.minutes))} of reading, {thousands(spot.words)} words.</p>
+    </aside>
+    <p class="spotlight__quote is--right accent-note" data-handwritten-text-inview>{`That’s the first line. The last is ${about(spot.minutes)} away.`}</p>
+  </div>
+</section>

@@ -15,15 +15,29 @@ bad = 0
 
 
 
+def filters(page):
+    """All books keeps its choices behind Filters: opened before one is made"""
+    if page.locator("[data-filters-toggle]").get_attribute("aria-expanded") != "true":
+        page.locator("[data-filters-toggle]").click(); page.wait_for_timeout(350)
+
+
 def load_all(page):
-    """All books builds its cards a batch at a time, as the end of the list comes near: scroll on until every one is built"""
-    for _ in range(150):
-        n = page.locator(".book-card").count()
-        page.evaluate("window.scrollTo(0, document.body.scrollHeight)"); page.wait_for_timeout(200)
-        if page.locator(".book-card").count() == n and page.evaluate("document.querySelector('[data-search-more]').hidden"):
-            break
-    page.evaluate("window.scrollTo(0, 0)")
-    return page.locator(".book-card").count()
+    """All books shows a page of books at a time: turn through every page, and count the different books seen"""
+    page.wait_for_selector("[data-pager]", state="attached")
+    page.locator("[data-search-more]").scroll_into_view_if_needed(); page.wait_for_timeout(800)
+    seen = set()
+    for _ in range(100):
+        seen.update(page.eval_on_selector_all(".book-card", "cards => cards.map(c => c.id)"))
+        onward = page.locator("[data-pager] [rel=next]")
+        if not onward.count(): break
+        at = page.locator("[data-pager] [aria-current]").inner_text()
+        onward.click()
+        page.wait_for_function("at => document.querySelector('[data-pager] [aria-current]').textContent !== at", arg=at)
+        page.wait_for_timeout(1700)
+    first = page.locator("[data-pager] [data-page='1']:not([aria-label])")
+    if first.count() and not first.get_attribute("aria-current"):
+        first.click(); page.wait_for_timeout(2000)  # leave the list where it was found
+    return len(seen)
 
 
 def count(page):
@@ -52,6 +66,7 @@ with sync_playwright() as p:
     everyone = count(page)
     srcset = page.evaluate("document.querySelector('.book-card img').getAttribute('srcset') || document.querySelector('.book-card img').dataset.srcset || ''")
     say("1080w" not in srcset and "720w" in srcset, f"a card's cover stops at 720 wide ({srcset[-40:]})")
+    filters(page)
     page.select_option("[data-age-filter]", "10")
     page.wait_for_timeout(900)
     young = count(page)

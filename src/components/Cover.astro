@@ -18,9 +18,9 @@ const book = BOOK[slug];
 if (!book) throw new Error(`no book ${slug}`);
 // Two sizes: 360, and 720 (twice the width a card is shown at on a phone, and what the big book at the top of a page needs).
 // Every file on the site counts against the free plan's 20,000, and a cover in four sizes was four of a book's seven.
-const srcset = [360, 720].map((w) => `image/covers/${slug}-${w}.webp ${w}w`).join(", ");
+const srcset = [360, 720].map((w) => `image/covers/${slug}-${w}.webp?v=${__COVERS__} ${w}w`).join(", ");
 ---
-<img src={defer ? undefined : `image/covers/${slug}-360.webp`} srcset={defer ? undefined : srcset} data-src={defer ? `image/covers/${slug}-360.webp` : undefined}
+<img src={defer ? undefined : `image/covers/${slug}-360.webp?v=${__COVERS__}`} srcset={defer ? undefined : srcset} data-src={defer ? `image/covers/${slug}-360.webp?v=${__COVERS__}` : undefined}
   data-srcset={defer ? srcset : undefined} sizes={sizes} width={COVER.width} height={COVER.height}
   alt={alt ?? `${book.title} by ${book.author}, book cover`} class={className} data-age={book.age}
   loading={lazy ? "lazy" : undefined} decoding={lazy ? "async" : undefined} fetchpriority={priority ? "high" : undefined}>

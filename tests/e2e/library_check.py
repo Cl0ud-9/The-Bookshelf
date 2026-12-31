@@ -4,6 +4,7 @@ the book at a line; share it as a picture), the line of the day, and a Project G
 
 usage: npm run build && npm run preview, then: python tests/e2e/library_check.py [BASE_URL] [SCREENSHOT_DIR]   (needs Playwright and Google Chrome)
 """
+import urllib.parse
 import json
 import re
 import sys
@@ -29,15 +30,29 @@ bad = 0
 
 
 
+def filters(page):
+    """All books keeps its choices behind Filters: opened before one is made"""
+    if page.locator("[data-filters-toggle]").get_attribute("aria-expanded") != "true":
+        page.locator("[data-filters-toggle]").click(); page.wait_for_timeout(350)
+
+
 def load_all(page):
-    """All books builds its cards a batch at a time, as the end of the list comes near: scroll on until every one is built"""
-    for _ in range(150):
-        n = page.locator(".book-card").count()
-        page.evaluate("window.scrollTo(0, document.body.scrollHeight)"); page.wait_for_timeout(200)
-        if page.locator(".book-card").count() == n and page.evaluate("document.querySelector('[data-search-more]').hidden"):
-            break
-    page.evaluate("window.scrollTo(0, 0)")
-    return page.locator(".book-card").count()
+    """All books shows a page of books at a time: turn through every page, and count the different books seen"""
+    page.wait_for_selector("[data-pager]", state="attached")
+    page.locator("[data-search-more]").scroll_into_view_if_needed(); page.wait_for_timeout(800)
+    seen = set()
+    for _ in range(100):
+        seen.update(page.eval_on_selector_all(".book-card", "cards => cards.map(c => c.id)"))
+        onward = page.locator("[data-pager] [rel=next]")
+        if not onward.count(): break
+        at = page.locator("[data-pager] [aria-current]").inner_text()
+        onward.click()
+        page.wait_for_function("at => document.querySelector('[data-pager] [aria-current]').textContent !== at", arg=at)
+        page.wait_for_timeout(1700)
+    first = page.locator("[data-pager] [data-page='1']:not([aria-label])")
+    if first.count() and not first.get_attribute("aria-current"):
+        first.click(); page.wait_for_timeout(2000)  # leave the list where it was found
+    return len(seen)
 
 def say(ok, msg):
     global bad
@@ -65,16 +80,16 @@ with sync_playwright() as p:
         squash = r"""el => el && el.outerHTML.replace(/>\s+</g, '><').replace(/\s+/g, ' ').replace(' is--waiting', '').replace(' is--rising', '').replace(/ loading="(lazy|eager)"/, '').replace('class="book-card "', 'class="book-card"').replace(/ style="([^"]*)"/g, (_, css) => ' style="' + css.replace(/\s*([:;])\s*/g, '$1').replace(/;$/, '') + '"')"""
         built = [x["slug"] for x in sorted(L, key=lambda x: x["popularity"] or 10_000)[:3]]
         server = [page.evaluate(squash, page.locator(f"#book-{slug}").element_handle()) for slug in built]
-        page.goto(BASE + "books.html?sort=title"); page.wait_for_selector(".book-card"); page.wait_for_timeout(1000)
-        for slug in built:
-            for _ in range(60):
-                if page.locator(f"#book-{slug}").count(): break
-                page.evaluate("window.scrollTo(0, document.body.scrollHeight)"); page.wait_for_timeout(200)
-        browser_made = [page.evaluate(squash, page.locator(f"#book-{slug}").element_handle()) for slug in built]
+        browser_made = []
+        for slug in built:  # searched for, the card is made by the browser
+            page.goto(BASE + "books.html?q=" + urllib.parse.quote(next(x["title"] for x in L if x["slug"] == slug)))
+            page.wait_for_selector(f"#book-{slug}"); page.wait_for_timeout(1000)
+            browser_made.append(page.evaluate(squash, page.locator(f"#book-{slug}").element_handle()))
         say(all(server) and server == browser_made, f"{label}: a card built in the browser is the page's own card ({len(server)} compared)")
         # catalogue filters
         page.goto(BASE + "books.html"); page.wait_for_timeout(2500)
         say(f"all {len(L)} books" in status(page), f"{label}: All books shows all {len(L)}: {status(page)!r}")
+        filters(page)
         page.locator(".kinds [data-kind=nonfiction]").click(); page.wait_for_timeout(500)
         visible = load_all(page)
         chips = page.locator(".chips li:not([hidden]) .chip").all_inner_texts()
@@ -94,7 +109,7 @@ with sync_playwright() as p:
         page.reload(); page.wait_for_timeout(2500)
         say(load_all(page) == n_funny_short and page.locator("[data-mood]").input_value() == "funny",
             f"{label}: a reload keeps the filters")
-        page.select_option("[data-mood]", "eerie"); page.locator(".chip", has_text="Romance").click(); page.wait_for_timeout(500)
+        filters(page); page.select_option("[data-mood]", "eerie"); page.locator(".chip", has_text="Romance").click(); page.wait_for_timeout(500)
         empty = page.locator("[data-search-empty]").is_visible()
         page.screenshot(path=f"{OUT}/p2-filters-{label}.jpg", quality=60)
         say(page.locator("[data-clear-filters]").is_visible(), f"{label}: Clear filters shows ({'no books' if empty else status(page)})")

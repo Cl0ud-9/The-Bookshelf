@@ -193,8 +193,8 @@ book is checked first: everyone who wrote or translated it must have died in 196
 well as the United States (`pipeline/rights.py`, and for Gutenberg its catalogue's death years; anonymous books and
 books with a date missing are left out), and it must not already be on the shelf (`pipeline/names.py`). Gutenberg's
 text-only EPUB keeps its text and licence page, with the site's cover in place of its own. The daily numbers are the
-repository variables `GROW_BOOKS` (10) and `GROW_GUTENBERG` (50). The All books page builds its cards a batch at a time
-from `catalogue.json`, so the page does not grow with the shelf. Every file on the site counts against Cloudflare's free
+repository variables `GROW_BOOKS` (10) and `GROW_GUTENBERG` (50). The All books page shows 24 books at a time, its later
+pages built from `catalogue.json`, so the page does not grow with the shelf. Every file on the site counts against Cloudflare's free
 plan (20,000), so a book is kept small: its page, its EPUB and a cover in two sizes (and, for the hand-chosen ones, a
 link-preview picture; an automatic book's cover is its preview). That is 4 or 5 files a book, room for about 4,800
 books.
@@ -313,6 +313,10 @@ Firebase project:
    These values are not secrets: every Firebase web app sends them to the browser, and the rules decide what anyone
    may do.
 6. Run the deploy again (Actions, Deploy, Run workflow). The header gets Sign in.
+7. **App Check** (recommended: without it, anyone can use the settings above from a script to fill your free quota).
+   In Google Cloud's console, under reCAPTCHA, create a website key for the site's domain. In Firebase, App Check,
+   register the web app with that key, then add it to `FIREBASE_CONFIG` as `"appCheckKey":"…"` and deploy. Watch App
+   Check's numbers for a few days, and when they show your own visitors passing, press **Enforce** for Cloud Firestore.
 
 The free plan allows 50,000 reads and 20,000 writes a day, which is a few thousand readers a day as the site uses them.
 Password reset emails are limited to 150 a day.

@@ -19,6 +19,7 @@ export const GET: APIRoute = () => {
     <id>${SITE}${bookUrl(b.slug)}#${m}</id>
     <updated>${m}-01T00:00:00Z</updated>
     <summary>${escape(summary)}</summary>
+    <content type="html">${escape(`<p><img src="${SITE}image/covers/${b.slug}-360.webp?v=${__COVERS__}" alt="" width="240" height="360"></p><p>${escape(summary)}</p><p><a href="${SITE}${bookUrl(b.slug)}">Read ${escape(b.title)} free</a></p>`)}</content>
   </entry>
 `];
   });
@@ -32,6 +33,8 @@ export const GET: APIRoute = () => {
   <id>${SITE}</id>
   <updated>${updated}</updated>
   <author><name>The Bookshelf</name></author>
+  <icon>${SITE}image/icon-192.png</icon>
+  <logo>${SITE}image/icon-512.png</logo>
 ${entries.join("")}</feed>
 `;
   return new Response(body, { headers: { "Content-Type": "application/atom+xml; charset=utf-8" } });
