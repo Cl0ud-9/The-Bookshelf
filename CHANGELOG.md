@@ -9,6 +9,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com), and the versi
 
 ### Added
 
+- Phones and tablets: press and hold does what pointing does on a laptop. Buttons lift and tear, and a book on the first
+  shelf lets its story pop out. Shelf books and the How it works cards are tilted, the moon and stars on the book of the
+  month move, the footer slides into place, and the genre names and the Why the Bookshelf labels are much larger.
+
 - The book-of-the-month feed carries each book's cover, and the site's icon.
 - The daily update chooses more books of the month when fewer than three months are left.
 - An account that never chose a username can be deleted from the page where it would choose one.

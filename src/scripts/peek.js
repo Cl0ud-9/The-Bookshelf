@@ -1,6 +1,6 @@
 // Point at a book on the home page’s first shelf (or tab to it) and pieces of its story pop out of the card: small shapes
 // for its genre above it, a line that makes you want it (src/lib/hooks.json) below, and a button straight to the first
-// page. They are made the first time a card is pointed at. Touch screens cannot point, and are left alone.
+// page. They are made the first time a card is pointed at, or, on a touch screen, held (scripts/hold.js).
 import HOOKS from "../lib/hooks.json";
 
 const points = matchMedia("(hover: hover)");
@@ -78,6 +78,10 @@ const cardAt = (event) => event.target instanceof Element ? event.target.closest
 document.addEventListener("pointerover", (event) => {
   const card = cardAt(event);
   if (card && event.pointerType === "mouse" && points.matches) build(card);
+});
+document.addEventListener("held", (event) => {
+  const card = cardAt(event);
+  if (card) build(card);
 });
 document.addEventListener("focusin", (event) => {
   const card = cardAt(event);

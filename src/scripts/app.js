@@ -2,6 +2,7 @@
    Built on GSAP (with ScrollTrigger, SplitText, CustomEase, Inertia and DrawSVG), Lenis, Barba and Smooothy.
    Each page's effects are created inside a gsap.context, so leaving a page reverts all of them in one call. */
 import { opening } from "./opening.js";
+import "./hold.js";
 import "./peek.js";
 
 (() => {
@@ -771,6 +772,43 @@ import "./peek.js";
     });
   }
 
+  // A phone's shelves scroll by themselves; their books lean as they go, the further from the middle the more
+  function swayShelves(page) {
+    if (desktop.matches) return undefined;
+    page.querySelectorAll("[data-books-slider-viewport]").forEach((viewport) => whenNear(viewport, () => {
+      const cards = [...viewport.querySelectorAll("[data-books-slider-item]")];
+      let frame = 0;
+      const lean = () => {
+        frame = 0;
+        const box = viewport.getBoundingClientRect();
+        // measured first, then turned: turning one and measuring the next made the browser style the row once a card
+        const from = cards.map((card) => { const r = card.getBoundingClientRect(); return (r.left + r.width / 2 - box.left - box.width / 2) / (box.width / 2); });
+        cards.forEach((card, i) => {
+          if (Math.abs(from[i]) > 2.5) return;
+          const rest = i % 2 ? 2 : -2;
+          card.style.setProperty("--book-slider-item-rotate", `${(rest + gsap.utils.clamp(-1, 1, from[i]) * 2.5).toFixed(2)}deg`);
+        });
+      };
+      const later = () => { frame ||= requestAnimationFrame(lean); };
+      viewport.addEventListener("scroll", later, { passive: true });
+      lean();
+      return () => { viewport.removeEventListener("scroll", later); cancelAnimationFrame(frame); };
+    }));
+    return undefined;
+  }
+
+  // On a touch screen nothing is found by pointing: each two-part button tears a little, once, as it is first seen
+  function teaseButtons(page) {
+    if (finePointer.matches || !("IntersectionObserver" in window)) return undefined;
+    const seen = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-teased");
+      seen.unobserve(entry.target);
+    }), { threshold: 1, rootMargin: "0px 0px -12% 0px" });
+    page.querySelectorAll(".duo").forEach((button) => seen.observe(button));
+    return () => seen.disconnect();
+  }
+
   // With less motion the shelves simply scroll, and their arrows move them most of a screen at a time
   function plainShelves(page) {
     page.querySelectorAll("[data-books-slider]").forEach((section) => {
@@ -1464,14 +1502,24 @@ import "./peek.js";
     return () => cleanups.forEach((fn) => fn());
   }
 
-  // The footer slides out from under the page
+  // The footer slides out from under the page, and its big name rises into place
   function footerParallax(page) {
     const footer = page.querySelector("[data-footer-parallax]");
-    if (!footer || !desktop.matches) return;
+    if (!footer) return;
+    if (!desktop.matches) whenNear(footer, () => slideFooter(footer)); else slideFooter(footer);
+  }
+  function slideFooter(footer) {
+    const top = footer.querySelector("[data-footer-parallax-top]");
+    const bottom = footer.querySelector("[data-footer-parallax-bottom]");
+    const name = footer.querySelector(".footer__wordmark");
     const tl = gsap.timeline({ scrollTrigger: { trigger: footer, start: "clamp(top bottom)", end: "clamp(top top)", scrub: 0.2 } });
-    tl.fromTo(footer.querySelector("[data-footer-parallax-top]"), { y: "-12.5em" }, { y: "0em", ease: "none" })
-      .fromTo(footer.querySelector("[data-footer-parallax-bottom]"), { y: "-12.5em" }, { y: "0em", ease: "none" }, "<")
-      .fromTo(footer.querySelector(".footer__wordmark"), { yPercent: 35 }, { yPercent: 0, ease: "none" }, "<");
+    const from = desktop.matches ? "-12.5em" : "-9em";
+    tl.fromTo(top, { y: from }, { y: "0em", ease: "none" }).fromTo(bottom, { y: from }, { y: "0em", ease: "none" }, "<");
+    if (desktop.matches) { tl.fromTo(name, { yPercent: 35 }, { yPercent: 0, ease: "none" }, "<"); return; }
+    // a phone's footer is taller than its screen: the name is still below it when the slide is done, so it rises by its
+    // own arrival
+    gsap.fromTo(name, { yPercent: 90, rotate: -4 }, { yPercent: 0, rotate: 0, ease: "none",
+      scrollTrigger: { trigger: name.parentElement, start: () => `top+=${name.offsetTop} bottom`, end: () => `top+=${name.offsetTop + name.offsetHeight * 2} bottom`, scrub: 0.3, invalidateOnRefresh: true } });
   }
 
   // Sections pop up a little as they arrive
@@ -2432,7 +2480,7 @@ import "./peek.js";
       footerParallax(container);
       catalogue(container);
       faqTopics(container);
-      [preloadImages, breathingShapes, floatingBooks, sliders, fannedCards, genreCovers, genreShelves, momentumHover, bookPage]
+      [preloadImages, breathingShapes, floatingBooks, sliders, swayShelves, teaseButtons, fannedCards, genreCovers, genreShelves, momentumHover, bookPage]
         .forEach((fn) => { const undo = fn(container); if (undo) pageCleanups.push(undo); });
     }, container);
   }

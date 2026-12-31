@@ -9,6 +9,7 @@ usage: python pipeline/redraw.py   (needs .assets/: npm run assets:pull; Playwri
 """
 import io
 import json
+import re
 import sys
 import zipfile
 from pathlib import Path
@@ -32,7 +33,10 @@ def picture(row):
         kept.write_bytes(F.get(PICTURES.format(id=row["id"]), binary=True, timeout=90))
         F.pause()
     archive = zipfile.ZipFile(kept)
-    return archive.read(next(n for n in archive.namelist() if n.split("/")[-1] == row["file"]))
+    # Project Gutenberg changes the number in front of a picture's name when it makes the book again
+    def plain(name):
+        return re.sub(r"^\d+_", "", name.split("/")[-1])
+    return archive.read(next(n for n in archive.namelist() if plain(n) == plain(row["file"])))
 
 
 def jacket(data):

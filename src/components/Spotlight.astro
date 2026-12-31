@@ -5,7 +5,7 @@ import Cover from "./Cover.astro";
 import DuoButton from "./DuoButton.astro";
 import Tags from "./Tags.astro";
 import { BOOK, bookOfTheMonth, bookUrl, monthKey, pickFor } from "../lib/library";
-import { SPARKLE, about, burst, capital, thousands } from "../lib/text";
+import { SPARKLE, about, burst, capital, fit, thousands } from "../lib/text";
 
 const { date } = Astro.props as { date: Date };
 const spot = BOOK[bookOfTheMonth(date)];
@@ -24,7 +24,7 @@ const why = pickFor(monthKey(date))?.why || "from the most read classics on the 
     <article class="spotlight__card">
       <div class="spotlight__cover"><Cover slug={spot.slug} sizes="(max-width: 991px) 60vw, 20em" /></div>
       <Tags genres={[...spot.genres.slice(0, 1), "Book of the month"]} />
-      <h3 class="spotlight__book">{spot.title}</h3>
+      <h3 class="spotlight__book" style={`--fit:${fit(spot.title)}`}>{spot.title}</h3>
       <p class="spotlight__book-text">{spot.abstract} By {spot.author}.</p>
       <DuoButton href={bookUrl(spot.slug)} text="Open the book" size="small" />
     </article>

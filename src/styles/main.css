@@ -460,6 +460,22 @@ body:has(main[data-page-theme="pale-yellow"], main > .hero-xs.is--pale-yellow) .
 .menu__me-text a { font-weight: 800; }
 .menu__signout { display: inline-flex; align-items: center; gap: .5em; padding: .4em 0; font-weight: 700; font-size: 1.125em; color: inherit; text-decoration: underline; text-underline-offset: .2em; }
 .menu__note { text-align: center; rotate: -4deg; }
+/* on a phone's height everything, down to "Create a free account", is on the screen at once */
+@media (max-height: 850px) {
+  .menu__inner { gap: 1em; padding-bottom: 1.25em; }
+  .menu__list { margin-top: 0; gap: .2em; }
+  .menu__link { font-size: clamp(2em, 5.6vh, 3.25em); }
+  .menu__account { gap: .6em; }
+  .menu__account .duo, .menu__me .duo { font-size: 1.05em; height: 3em; }
+  .menu__account .duo__main { padding: 0 .85em; }
+  .menu__me { gap: .5em; }
+}
+@media (max-height: 700px) { .menu__note { display: none; } }
+/* a phone on its side: the links in two columns, and Sign in beside its line */
+@media (max-height: 500px) {
+  .menu__list { grid-template-columns: repeat(2, minmax(0, max-content)); column-gap: 2em; }
+  .menu__me { grid-auto-flow: column; justify-content: start; align-items: center; gap: 1em; }
+}
 
 @media (max-width: 991px) {
   .header { grid-template-columns: minmax(0, 1fr) auto; gap: .75em; padding: 0 1em; }
@@ -776,7 +792,7 @@ html.is-signed-in [data-when="out"], html:not(.is-signed-in) [data-when="in"] { 
   .books { padding: 5em 0 3em; }
   .books__note { position: static; rotate: -4deg; max-width: none; }
   .books > .slider-controls { display: none; }
-  .books__slider { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 2em 0 3em; margin: 0; cursor: auto; }
+  .books__slider { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 6.5em 0 5.5em; margin: -3.5em 0 -2.5em; cursor: auto; }
   .books__slider::-webkit-scrollbar, .favs__slider::-webkit-scrollbar { display: none; }
   .books__list, .favs__list { padding-left: 1.25em; }
   .slide { width: 16em; padding-right: 1em; scroll-snap-align: start; scroll-margin-left: 1.25em; }
@@ -985,9 +1001,12 @@ html.is-signed-in [data-when="out"], html:not(.is-signed-in) [data-when="in"] { 
   .genre__note { position: static; margin-top: .75em; rotate: -4deg; max-width: none; }
   /* The genres as on Aardvark's phone list: smaller than the panel is wide, with room for the covers to lie across
      them (the longest, "Contemporary", is 7.37 times the type size, 5.92 handwritten) */
-  .genre__default { font-size: min(2.6em, 8.6cqi); }
-  .genre__hover { font-size: min(3em, 10cqi); }
-  .genre__item { padding: .3em 0; }
+  .genre__link { white-space: normal; text-align: center; text-wrap: balance; }
+  .genre__default { font-size: min(2.75em, 11.5cqi); line-height: .95; }
+  .genre__hover { font-size: min(3em, 12cqi); line-height: .95; }
+  .genre__eyebrow { font-size: 2.75em; }
+  .genre__note { font-size: 1.5em; }
+  .genre__item { padding: .2em 0; }
   .genre__item.is--active + .genre__item .genre__link { translate: 0 .5em; }
   .genre__item.is--active + .genre__item + .genre__item .genre__link { translate: 0 .125em; }
   .genre__item:has(+ .genre__item.is--active) .genre__link { translate: 0 -.5em; }
@@ -1033,14 +1052,15 @@ html.is-signed-in [data-when="out"], html:not(.is-signed-in) [data-when="in"] { 
 .sticker.is--olive { background: var(--olive); color: var(--white); left: 0; right: 0; bottom: 6%; width: max-content; margin-inline: auto; }
 
 @media (max-width: 991px) {
-  .why { min-height: 0; padding: 4em 1em; gap: 1em; }
-  .why__badge { width: 16em; }
-  /* one under another, stepped left and right, at half the slant so that they keep clear of each other */
-  .why__stickers { position: static; display: flex; flex-direction: column; align-items: center; gap: 1.1em; width: min(100%, 26em); padding-block: 1.5em 1em; }
-  .sticker { position: static; font-size: min(2em, 6.2vw); rotate: calc(var(--r) / 2); }
-  .sticker:nth-child(odd) { align-self: flex-start; margin-left: .2em; }
-  .sticker:nth-child(even) { align-self: flex-end; margin-right: .2em; }
-  .sticker.is--olive { margin-inline: 0 0; align-self: center; }
+  /* the labels lie over the seal, as they do on a wide screen: across its top and foot, its book left to be seen */
+  .why { min-height: min(150vw, 44em); padding: 3em .75em; }
+  .why__badge { width: min(22em, 86vw); }
+  .sticker { font-size: min(2.1em, 7vw); rotate: calc(var(--r) / 2); }
+  .sticker.is--magenta { left: 3%; right: auto; top: 9%; }
+  .sticker.is--orange { left: auto; right: 2%; top: 23%; }
+  .sticker.is--periwinkle { left: 2%; right: auto; top: 64%; }
+  .sticker.is--cyan { left: auto; right: 3%; top: 75%; }
+  .sticker.is--olive { bottom: 6%; }
 }
 
 /* ---------- Questions ---------- */
@@ -1238,7 +1258,7 @@ html:not(.js) :is([data-gift-toggle], [data-quote-share], [data-backup], [data-c
 }
 .spotlight__card {
   grid-column: 2;
-  display: grid; gap: .8em; justify-items: center;
+  display: grid; gap: .8em; justify-items: center; container-type: inline-size; min-width: 0;
   background: var(--black); color: var(--white);
   padding: 1.25em 1.25em 1.75em; border-radius: 1.5em;
   margin-top: -6em;
@@ -1246,7 +1266,7 @@ html:not(.js) :is([data-gift-toggle], [data-quote-share], [data-backup], [data-c
 }
 .spotlight__card .tags { justify-self: start; }
 .spotlight__cover img { border-radius: .9em; aspect-ratio: 2 / 3; object-fit: cover; width: 100%; }
-.spotlight__book { justify-self: start; font-family: var(--font-heading); font-weight: 900; font-size: 2.5em; letter-spacing: -.03em; line-height: .9; }
+.spotlight__book { justify-self: start; max-width: 100%; overflow-wrap: break-word; font-family: var(--font-heading); font-weight: 900; font-size: min(2.5em, calc(100cqi / var(--fit, 6))); letter-spacing: -.03em; line-height: .9; }
 .spotlight__book-text { font-size: 1.125em; line-height: 1.3; }
 .spotlight__quote { color: var(--violet); font-size: 2em; rotate: -4deg; }
 .spotlight__quote.is--left { grid-column: 1; grid-row: 1; }
@@ -1269,10 +1289,11 @@ html:not(.js) :is([data-gift-toggle], [data-quote-share], [data-backup], [data-c
 @media (max-width: 991px) {
   .spotlight { padding: 5em 1em 6em; }
   .spotlight__frame { grid-template-columns: 1fr; padding: 2em 1.25em 2.5em; border-width: .3em; border-radius: 2em; margin-top: 4em; }
-  .spotlight__card { grid-column: 1; margin-top: 0; max-width: 18em; justify-self: center; }
-  .spotlight__sticker.is--star { display: none; }
+  .spotlight__card { grid-column: 1; margin-top: 0; width: min(100%, 18em); justify-self: center; }
   .spotlight__quote.is--left, .spotlight__quote.is--right, .spotlight__facts { grid-column: 1; grid-row: auto; margin: 0; }
   .spotlight__sticker { width: 4.5em; }
+  /* beside the card, clear of every line of writing */
+  .spotlight__sticker.is--star { left: auto; right: -.5em; bottom: auto; top: 46%; width: 3.25em; }
   /* up on the frame's corner: lower down it covered the end of the quote's first line */
   .spotlight__sticker.is--moon { right: -.75em; top: -2.25em; }
   .spotlight__quote.is--left { padding: .5em 1em 0 0; }
@@ -1629,7 +1650,7 @@ html:not(.js) :is([data-gift-toggle], [data-quote-share], [data-backup], [data-c
 
 @media (max-width: 991px) {
   .book-hero { padding: calc(var(--header-height) + 1.5em) 1.25em 3.5em; }
-  .book-hero__grid { grid-template-columns: 1fr; gap: 1.5em; }
+  .book-hero__grid { grid-template-columns: 1fr; gap: 1.5em; margin-top: 2.5em; }
   .book-hero__float { width: 14em; }
   .book-hero__shadow { width: 13em; }
   .book-hero__hook { font-size: 1.6em; }
@@ -2790,6 +2811,7 @@ html[data-kids="13"] main[data-age="16"] > .for-older {
 .kids__now { flex: 1 1 100%; font-weight: 700; }
 .kids__status:empty { display: none; }
 .kids__status { font-weight: 600; }
+@media (max-width: 991px) { .kids__text { font-size: 1.15em; line-height: 1.45; } }
 
 /* ---------- Your next book: the invitation, then the picks ---------- */
 
@@ -2974,3 +2996,95 @@ body:has(main[data-no-header]) > :is(.header, .menu, .skip-link) { display: none
   :is(.line__open, .line__share, .mine__button, .picked__action, .filters__done, .toolbar__filters, .acct__submit, .chip,
       .faqs__pill):not(.reader *) { transition: translate .25s var(--ease-bounce), box-shadow .2s, background-color .25s, color .25s; }
 }
+
+/* ---------- Touch screens: what pointing does, holding does (scripts/hold.js) ---------- */
+
+@media (pointer: coarse) {
+  .duo, .navpill, .book-card, .fav-card, .step, .shelf__book, .device, .book-hero__back, .line__open, .line__share, .picked__action, .gift__item, .spotlight__card {
+    -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* buttons rise, and a two-part one tears along its perforation */
+:is(.navpill, .duo).is-held { translate: 0 -3px; }
+.navpill.is-held::before, .duo.is-held .duo__half::before { box-shadow: 0 8px 0 #141414; }
+.duo.is-held .duo__side { translate: 8px -2px; rotate: 13deg; }
+.duo.is-held .duo__side::before { border-left: 2px dashed color-mix(in srgb, var(--c) 55%, #141414); }
+.duo.is-held .duo__icon { translate: 3px 0; }
+:is(.header, .menu__top) .duo.is-held .duo__side { translate: 5px 0; rotate: 8deg; }
+.duo:is(.is--white, .is--black).is-held .duo__text { background-size: 100% 62%; }
+.book-hero__back.is-held { translate: 0 -3px; box-shadow: 0 7px 0 #141414; }
+.book-hero__back.is-held .icon { translate: -.3em 0; }
+.device.is-held { top: -5px; }
+.book-hero__listen a.is-held { translate: 0 -3px; }
+.book-hero__listen a.is-held .book-hero__disc { animation: record 2.4s linear infinite; }
+.book-hero__listen a.is-held .book-hero__bars i { animation: sound .8s ease-in-out infinite alternate; }
+.book-hero .offline-row__keep.is-held { translate: 0 -3px; background: #fff; }
+.book-hero .offline-row__keep.is-held .pocket i { translate: 0 10px; rotate: 0deg; }
+.header__social.is-held { background: #4b3db5; }
+.header__social.is-held .header__tag { opacity: 1; visibility: visible; rotate: 4deg; }
+:is(.line__open, .line__share, .picked__action, .toolbar__filters, .chip, .faqs__pill, .start__answer, .pager__link, .slider-arrow).is-held { translate: 0 -3px; }
+.daily__cover.is-held { rotate: -1deg; translate: 0 -.5em; }
+
+/* books come forward, and a card on the first shelf lets its story out */
+.book-card.is-held .book-card__cover { top: -.4em; box-shadow: 0 1.2em 2em -.8em rgba(0, 0, 0, .5); }
+.book-card.is-held .book-card__open { gap: .9em; top: -2px; box-shadow: 0 6px 0 #141414; background: #ffd24a; }
+.book-card.is-held { z-index: 6; }
+.book-card.is-held :is(.peek__top, .peek__bottom) {
+  visibility: visible; opacity: 1; translate: 0 0; scale: 1;
+  transition: opacity .15s, translate .45s var(--ease-big-bounce), scale .45s var(--ease-big-bounce), visibility 0s;
+}
+.book-card.is-held .peek__bottom { pointer-events: auto; }
+@starting-style {
+  .book-card.is-held :is(.peek__top, .peek__bottom) { opacity: 0; }
+  .book-card.is-held .peek__top { translate: 0 3em; scale: .6; }
+  .book-card.is-held .peek__bottom { translate: 0 -2.5em; scale: .7; }
+}
+.shelf__book.is-held img { translate: 0 -.5em; rotate: -3deg; }
+.fav-card.is-held .fav-card__cover { translate: 0 -.5em; }
+.fav-card.is-held .fav-card__badge { rotate: -10deg; scale: 1.12; }
+.spotlight__card.is-held { rotate: -2deg; scale: 1.02; }
+.datecard.is-held .datecard__stamp { scale: 1.16; }
+.gift__visual:not(.is-open) .gift__item.is-held .book3d__bow { animation: bow-wiggle .7s ease-in-out; }
+:is(.book-about__facts > div, .guide__part, .lines .line).is-held { top: -5px; box-shadow: 0 12px 0 #141414; }
+:is(.book-about__facts > div, .guide__part).is-held .fact-icon { animation: bow-wiggle .7s ease-in-out; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .fav-card__cover, .fav-card__badge, .spotlight__card, .shelf__book img, .daily__cover { transition: translate .4s var(--ease-bounce), rotate .4s var(--ease-bounce), scale .4s var(--ease-bounce); }
+  .duo.is-teased .duo__side { animation: tease 1.3s .25s var(--ease-smooth); }
+}
+@keyframes tease { 35%, 60% { translate: 7px -2px; rotate: 11deg; } }
+
+/* ---------- Narrow screens: the tilts and the moving things of a wide one ---------- */
+
+@media (max-width: 991px) {
+  /* (the shelves' books are leaned by the scroll, app.js swayShelves: this is how they stand without it) */
+  .slide:nth-child(odd) :is(.book-card, .fav-card) { rotate: var(--book-slider-item-rotate, -2deg); }
+  .slide:nth-child(even) :is(.book-card, .fav-card) { rotate: var(--book-slider-item-rotate, 2deg); }
+  .shelf__item:nth-child(odd) .shelf__book img { rotate: -2deg; }
+  .shelf__item:nth-child(even) .shelf__book img { rotate: 2deg; }
+
+  /* how it works: a hand of cards, each at its own slant; held, one straightens and comes forward */
+  .step:nth-child(odd) .step__inner { rotate: -3deg; }
+  .step:nth-child(even) .step__inner { rotate: 3deg; }
+  .step:nth-child(3) .step__inner { rotate: -2deg; }
+  .step__inner { border: 2px solid #141414; box-shadow: 0 6px 0 #141414; }
+  .step.is-held .step__inner { rotate: 0deg; scale: 1.04; }
+  .flow__cards { padding-block: 2em 2.5em; gap: 1.25em; }
+
+  /* the questions' last button, with something to say for itself */
+  .faq__cta { flex-direction: column-reverse; gap: 1.25em; margin-top: .75em; }
+  .faq__emblem { width: 5em; height: 5em; background: var(--yellow); box-shadow: 0 5px 0 #141414; }
+}
+@media (max-width: 991px) and (prefers-reduced-motion: no-preference) {
+  .step__inner { transition: rotate .45s var(--ease-bounce), scale .45s var(--ease-bounce); }
+  /* nothing passes a mouse over the moon on a phone, so it moves by itself */
+  .spotlight__sticker.is--moon svg { animation: moon-rock 3.6s ease-in-out infinite alternate; }
+  .spotlight__sticker.is--star svg { animation: star-turn 7s linear infinite; }
+  .spotlight__sticker.is--seal svg { animation: seal-wobble 2.8s ease-in-out infinite alternate; }
+  .favs__badge svg, .faq__emblem .icon { animation: star-turn 14s linear infinite; }
+  .faq__emblem .icon { animation: seal-wobble 1.8s ease-in-out infinite alternate; }
+}
+@keyframes moon-rock { from { rotate: -18deg; translate: 0 -.3em; } to { rotate: 16deg; translate: 0 .5em; } }
+@keyframes star-turn { to { rotate: 360deg; } }
+@keyframes seal-wobble { from { rotate: -10deg; scale: .95; } to { rotate: 10deg; scale: 1.05; } }
