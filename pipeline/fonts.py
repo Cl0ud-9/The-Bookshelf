@@ -116,6 +116,14 @@ def build():
         for suffix, unicodes in (("", LATIN), ("-ext", LATIN_EXT)):
             text_size.seek(0)
             fonts.append((name + suffix, cut(TTFont(text_size, lazy=False), unicodes, book=True)))
+        # the site's buttons and tags: one bold weight and Western European letters only, a fraction of the size, so
+        # that they don't hold up a page's first picture on a phone
+        text_size.seek(0)
+        bold = instancer.instantiateVariableFont(TTFont(text_size, lazy=False), {"wght": 750})
+        saved = io.BytesIO()
+        bold.save(saved)
+        saved.seek(0)
+        fonts.append((name + "-ui", cut(TTFont(saved, lazy=False), [*TEXT, 0x2190, 0x2192], book=True)))
     for name, font in fonts:
         out = ROOT / "src" / "assets" / "fonts" / f"{name}.woff2"
         font.flavor = "woff2"

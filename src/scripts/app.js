@@ -2461,13 +2461,20 @@ import "./peek.js";
       });
     }), { rootMargin: "0px 0px 300% 0px" });
     let started = false;
-    const start = () => { started = true; groups.forEach((_, group) => io.observe(group)); };
+    // (once the page is shown: fetched as soon as it had loaded, they competed with the first view, on a phone for as
+    // long as the opening played)
+    let gone = false;
+    const start = () => pageShown.then(() => {
+      if (gone) return;
+      started = true;
+      groups.forEach((_, group) => io.observe(group));
+    });
     fetchAhead = (made) => made.forEach((element) => {
       gather(element);
       if (started && groups.has(element)) io.observe(element);
     });
     if (document.readyState === "complete") start(); else window.addEventListener("load", start, { once: true });
-    return () => { fetchAhead = () => {}; io.disconnect(); window.removeEventListener("load", start); };
+    return () => { gone = true; fetchAhead = () => {}; io.disconnect(); window.removeEventListener("load", start); };
   }
 
   function destroyPage() {

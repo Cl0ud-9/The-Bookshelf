@@ -11,8 +11,11 @@
 @font-face { font-family: Figtree; font-weight: 500 700; font-display: swap; unicode-range: U+2726; src: url("../assets/fonts/rubik.woff2") format("woff2"); }
 /* Literata, for the reader's Serif button to show itself in (the book's own copy is in reader-content.css). Fetched only
    when the Text settings open. */
-@font-face { font-family: Literata; font-weight: 400 900; font-display: swap; src: url("../assets/fonts/literata.woff2") format("woff2"); }
-@font-face { font-family: Literata; font-style: italic; font-weight: 400 900; font-display: swap; src: url("../assets/fonts/literata-italic.woff2") format("woff2"); }
+@font-face { font-family: Literata; font-weight: 400 599; font-display: swap; src: url("../assets/fonts/literata.woff2") format("woff2"); }
+@font-face { font-family: Literata; font-style: italic; font-weight: 400 599; font-display: swap; src: url("../assets/fonts/literata-italic.woff2") format("woff2"); }
+/* (the bold of buttons and tags, cut small: pipeline/fonts.py) */
+@font-face { font-family: Literata; font-weight: 600 900; font-display: swap; src: url("../assets/fonts/literata-ui.woff2") format("woff2"); }
+@font-face { font-family: Literata; font-style: italic; font-weight: 600 900; font-display: swap; src: url("../assets/fonts/literata-italic-ui.woff2") format("woff2"); }
 @font-face { font-family: "Gochi Hand"; font-weight: 400; font-display: swap; src: url("../assets/fonts/gochi-hand.woff2") format("woff2"); }
 
 /* ---------- Tokens ---------- */
@@ -214,9 +217,9 @@ img, svg { -webkit-user-drag: none; }
   color: var(--violet);
 }
 
-/* Before the intro: hide what it animates in (only when JavaScript and motion are on) */
+/* Before the intro: hide what it animates in (only when JavaScript and motion are on). Not the welcome paragraph, the
+   largest words on a phone: the cover hides it anyway, and painted under it, it counts as seen from the start */
 html.is-loading [data-hero-title],
-html.is-loading [data-hero-paragraph],
 html.is-loading [data-hero-button],
 html.is-loading [data-hero-handwritten-text],
 html.is-loading [data-hero-visual],
@@ -1748,20 +1751,21 @@ html.js .filters:not(.is--open) { display: none; }
   display: grid; grid-template-columns: repeat(auto-fill, minmax(20em, 1fr)); gap: 2em 1.5em; align-items: start;
   margin-top: 1em;
 }
-/* A tilted card stays at its tilt when pointed at, and only lifts, by `top`: turning, growing or sliding it (rotate,
-   scale, translate) had the browser draw its words as a picture, blurred while it moved and then sharp, as if the card
-   had reloaded. The same goes for the other tilted cards of words */
-.catalogue__grid .book-card { rotate: calc(var(--tilt, 0) * 1deg); top: 0; transition: top .3s var(--ease-smooth); }
-.catalogue__grid .book-card:hover { top: -.4em; }
-/* (and holds on below, so that at its bottom edge it does not lift away from the pointer) */
-@media (hover: hover) { .catalogue__grid .book-card:hover .book-card__link::after { inset: 0 0 -.8em; } }
+/* A tilted card stays as it is when pointed at: turning, growing or sliding it (rotate, scale, translate) had the
+   browser draw its words as a picture, blurred while it moved and then sharp, as if the card had reloaded. Its shadow
+   deepens while its cover and button lift. (The other tilted cards of words lift by `top`, which stays sharp.) */
+.catalogue__grid .book-card { rotate: calc(var(--tilt, 0) * 1deg); transition: box-shadow .3s var(--ease-smooth); }
+.catalogue__grid .book-card:hover { box-shadow: 0 1.2em 2em -.9em rgba(0, 0, 0, .55); }
+/* cards further down are not drawn until scrolled near: a phone froze for a second drawing them all at once */
+.catalogue__grid .book-card:nth-child(n+3) { content-visibility: auto; contain-intrinsic-height: auto 53em; }
+@media (min-width: 600px) and (max-width: 991px) { .catalogue__grid .book-card:nth-child(n+3) { contain-intrinsic-height: auto 46em; } }
 /* (a genre shelf far below the screen is not laid out until you scroll near it) */
 .shelves .shelf { content-visibility: auto; contain-intrinsic-size: auto 36em; }
 /* Waiting below the screen, then rising into place (app.js riseIn) */
 .is--waiting { opacity: 0; translate: 0 4em; }
 .is--rising { transition: opacity .45s ease-out var(--rise-delay, 0s), translate .9s var(--ease-bounce) var(--rise-delay, 0s); }
 .catalogue__grid .book-card.is--rising {
-  transition: top .3s var(--ease-smooth),
+  transition: box-shadow .3s var(--ease-smooth),
     opacity .45s ease-out var(--rise-delay, 0s), translate .9s var(--ease-bounce) var(--rise-delay, 0s);
 }
 .catalogue__grid .book-card:nth-child(odd) { --tilt: -1.5; }
