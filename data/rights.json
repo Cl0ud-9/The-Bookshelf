@@ -178,6 +178,20 @@
    }
   ]
  },
+ "a-defence-of-poetry-and-other-essays": {
+  "free": true,
+  "people": [
+   {
+    "died": 1822,
+    "free": true,
+    "name": "Percy Bysshe Shelley",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "a-discourse-upon-the-origin-and-the-foundation-of-the-inequality-among-mankind": {
   "free": true,
   "people": [
@@ -309,6 +323,29 @@
    }
   ]
  },
+ "a-journey-into-the-interior-of-the-earth": {
+  "free": true,
+  "people": [
+   {
+    "died": 1905,
+    "free": true,
+    "name": "Jules Verne",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1897,
+    "free": true,
+    "name": "F. A. Malleson",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "a-journey-to-the-world-under-ground": {
   "free": true,
   "people": [
@@ -330,6 +367,20 @@
     "died": 1920,
     "free": true,
     "name": "Louise Imogen Guiney",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "a-little-girl-of-long-ago": {
+  "free": true,
+  "people": [
+   {
+    "died": 1916,
+    "free": true,
+    "name": "Amanda M. Douglas",
     "roles": [
      "author"
     ],
@@ -606,6 +657,20 @@
     "died": 1910,
     "free": true,
     "name": "Mark Twain",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "a-treatise-concerning-the-principles-of-human-knowledge": {
+  "free": true,
+  "people": [
+   {
+    "died": 1753,
+    "free": true,
+    "name": "George Berkeley",
     "roles": [
      "author"
     ],
@@ -985,6 +1050,29 @@
    }
   ]
  },
+ "an-account-of-egypt": {
+  "free": true,
+  "people": [
+   {
+    "died": -430,
+    "free": true,
+    "name": "Herodotus",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1915,
+    "free": true,
+    "name": "G. C. Macaulay",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "an-american-tragedy": {
   "free": true,
   "people": [
@@ -1177,6 +1265,29 @@
    }
   ]
  },
+ "an-old-babylonian-version-of-the-gilgamesh-epic": {
+  "free": true,
+  "people": [
+   {
+    "died": 1921,
+    "free": true,
+    "name": "Morris Jastrow",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1925,
+    "free": true,
+    "name": "Albert Tobias Clay",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "anabasis": {
   "free": true,
   "people": [
@@ -1354,6 +1465,20 @@
      "cover painting"
     ],
     "wikidata": "Q155626"
+   }
+  ]
+ },
+ "annals-and-antiquities-of-rajasthan-v-1-of-3": {
+  "free": true,
+  "people": [
+   {
+    "died": 1835,
+    "free": true,
+    "name": "James Tod",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -2669,6 +2794,20 @@
    }
   ]
  },
+ "celebrated-crimes": {
+  "free": true,
+  "people": [
+   {
+    "died": 1870,
+    "free": true,
+    "name": "Alexandre Dumas",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "changeling-and-other-stories": {
   "free": true,
   "people": [
@@ -3844,6 +3983,20 @@
    }
   ]
  },
+ "draculas-guest": {
+  "free": true,
+  "people": [
+   {
+    "died": 1912,
+    "free": true,
+    "name": "Bram Stoker",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "dubliners": {
   "free": true,
   "people": [
@@ -4754,6 +4907,20 @@
    }
   ]
  },
+ "foxs-book-of-martyrs": {
+  "free": true,
+  "people": [
+   {
+    "died": 1587,
+    "free": true,
+    "name": "John Foxe",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "frankenstein": {
   "free": true,
   "people": [
@@ -4834,6 +5001,20 @@
     "name": "Thomas Kingsmill Abbott",
     "roles": [
      "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "fyodor-dostoyevsky-short-stories": {
+  "free": true,
+  "people": [
+   {
+    "died": 1881,
+    "free": true,
+    "name": "Fyodor Dostoyevsky",
+    "roles": [
+     "author"
     ],
     "why": "Project Gutenberg's catalogue"
    }
@@ -5732,6 +5913,20 @@
    }
   ]
  },
+ "hero-myths-legends-of-the-british-race": {
+  "free": true,
+  "people": [
+   {
+    "died": 1934,
+    "free": true,
+    "name": "M. I. Ebbutt",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "his-last-bow": {
   "free": true,
   "people": [
@@ -6329,6 +6524,29 @@
      "cover painting"
     ],
     "wikidata": "Q156386"
+   }
+  ]
+ },
+ "ion": {
+  "free": true,
+  "people": [
+   {
+    "died": -348,
+    "free": true,
+    "name": "Plato",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1893,
+    "free": true,
+    "name": "Benjamin Jowett",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -7401,6 +7619,20 @@
    }
   ]
  },
+ "letters-to-his-son": {
+  "free": true,
+  "people": [
+   {
+    "died": 1773,
+    "free": true,
+    "name": "Philip Dormer Stanhope Chesterfield",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "leviathan": {
   "free": true,
   "people": [
@@ -8443,6 +8675,20 @@
    }
   ]
  },
+ "micrographia": {
+  "free": true,
+  "people": [
+   {
+    "died": 1703,
+    "free": true,
+    "name": "Robert Hooke",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "middlemarch": {
   "free": true,
   "people": [
@@ -8501,6 +8747,29 @@
    }
   ]
  },
+ "minor-dialogues-together-with-the-dialogue-on-clemency": {
+  "free": true,
+  "people": [
+   {
+    "died": 65,
+    "free": true,
+    "name": "Lucius Annaeus Seneca",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1918,
+    "free": true,
+    "name": "Aubrey Stewart",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "missionary-travels-and-researches-in-south-africa": {
   "free": true,
   "people": [
@@ -8536,6 +8805,20 @@
      "cover painting"
     ],
     "wikidata": "Q948598"
+   }
+  ]
+ },
+ "modern-greek-folklore-and-ancient-greek-religion": {
+  "free": true,
+  "people": [
+   {
+    "died": 1935,
+    "free": true,
+    "name": "J. C. Lawson",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -8599,6 +8882,20 @@
     "died": 1952,
     "free": true,
     "name": "John Dewey",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "morals-and-dogma-of-the-ancient-and-accepted-scottish-rite-of-freemasonry": {
+  "free": true,
+  "people": [
+   {
+    "died": 1891,
+    "free": true,
+    "name": "Albert Pike",
     "roles": [
      "author"
     ],
@@ -8871,6 +9168,20 @@
    }
   ]
  },
+ "myths-and-legends-of-china": {
+  "free": true,
+  "people": [
+   {
+    "died": 1954,
+    "free": true,
+    "name": "E. T. C. Werner",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "myths-and-legends-of-our-own-land": {
   "free": true,
   "people": [
@@ -8981,6 +9292,20 @@
     "died": 1882,
     "free": true,
     "name": "Ralph Waldo Emerson",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "new-atlantis": {
+  "free": true,
+  "people": [
+   {
+    "died": 1626,
+    "free": true,
+    "name": "Francis Bacon",
     "roles": [
      "author"
     ],
@@ -10287,6 +10612,29 @@
    }
   ]
  },
+ "plutarchs-morals": {
+  "free": true,
+  "people": [
+   {
+    "died": 119,
+    "free": true,
+    "name": "Plutarch",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1894,
+    "free": true,
+    "name": "A. R. Shilleto",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "poems-and-songs-of-robert-burns": {
   "free": true,
   "people": [
@@ -10294,6 +10642,20 @@
     "died": 1796,
     "free": true,
     "name": "Robert Burns",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "poems-household-edition": {
+  "free": true,
+  "people": [
+   {
+    "died": 1882,
+    "free": true,
+    "name": "Ralph Waldo Emerson",
     "roles": [
      "author"
     ],
@@ -11373,6 +11735,29 @@
    }
   ]
  },
+ "senecas-morals-of-a-happy-life-benefits-anger-and-clemency": {
+  "free": true,
+  "people": [
+   {
+    "died": 65,
+    "free": true,
+    "name": "Lucius Annaeus Seneca",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1704,
+    "free": true,
+    "name": "Roger L'Estrange",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "sense-and-sensibility": {
   "free": true,
   "people": [
@@ -11445,6 +11830,20 @@
     "died": 1936,
     "free": true,
     "name": "Robert E. Howard",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "shakespearean-tragedy": {
+  "free": true,
+  "people": [
+   {
+    "died": 1935,
+    "free": true,
+    "name": "A. C. Bradley",
     "roles": [
      "author"
     ],
@@ -12074,6 +12473,20 @@
    }
   ]
  },
+ "summa-theologica-part-i-prima-pars": {
+  "free": true,
+  "people": [
+   {
+    "died": 1274,
+    "free": true,
+    "name": "Aquinas Thomas",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "summer": {
   "free": true,
   "people": [
@@ -12403,6 +12816,20 @@
    }
   ]
  },
+ "tender-buttons-objects-food-rooms": {
+  "free": true,
+  "people": [
+   {
+    "died": 1946,
+    "free": true,
+    "name": "Gertrude Stein",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "terror-keep": {
   "free": true,
   "people": [
@@ -12705,6 +13132,29 @@
     "died": 1945,
     "free": true,
     "name": "J. John William Mackail",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "the-agamemnon-of-aeschylus": {
+  "free": true,
+  "people": [
+   {
+    "died": -456,
+    "free": true,
+    "name": "Aeschylus",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1957,
+    "free": true,
+    "name": "Gilbert Murray",
     "roles": [
      "translator"
     ],
@@ -14228,6 +14678,29 @@
    }
   ]
  },
+ "the-condition-of-the-working-class-in-england-in-1844": {
+  "free": true,
+  "people": [
+   {
+    "died": 1895,
+    "free": true,
+    "name": "Friedrich Engels",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1932,
+    "free": true,
+    "name": "Florence Kelley",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-confessions-of-jean-jacques-rousseau": {
   "free": true,
   "people": [
@@ -14904,6 +15377,20 @@
    }
   ]
  },
+ "the-early-poems-of-alfred-lord-tennyson": {
+  "free": true,
+  "people": [
+   {
+    "died": 1892,
+    "free": true,
+    "name": "Alfred Tennyson Tennyson",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-economic-aspect-of-geology": {
   "free": true,
   "people": [
@@ -15076,6 +15563,20 @@
     "name": "Thomas Wentworth Higginson",
     "roles": [
      "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "the-english-spy": {
+  "free": true,
+  "people": [
+   {
+    "died": 1868,
+    "free": true,
+    "name": "C. M. Westmacott",
+    "roles": [
+     "author"
     ],
     "why": "Project Gutenberg's catalogue"
    }
@@ -15631,6 +16132,20 @@
     "died": 1910,
     "free": true,
     "name": "O. Henry",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "the-french-revolution": {
+  "free": true,
+  "people": [
+   {
+    "died": 1881,
+    "free": true,
+    "name": "Thomas Carlyle",
     "roles": [
      "author"
     ],
@@ -16203,6 +16718,20 @@
    }
   ]
  },
+ "the-history-of-mary-prince-a-west-indian-slave": {
+  "free": true,
+  "people": [
+   {
+    "died": 1833,
+    "free": true,
+    "name": "Mary Prince",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-history-of-rome-books-01-to-08": {
   "free": true,
   "people": [
@@ -16730,6 +17259,29 @@
      "cover painting"
     ],
     "wikidata": "Q148475"
+   }
+  ]
+ },
+ "the-indolence-of-the-filipino": {
+  "free": true,
+  "people": [
+   {
+    "died": 1896,
+    "free": true,
+    "name": "José Rizal",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1933,
+    "free": true,
+    "name": "Charles E. Derbyshire",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -17573,6 +18125,20 @@
    }
   ]
  },
+ "the-love-letters-of-henry-viii-to-anne-boleyn": {
+  "free": true,
+  "people": [
+   {
+    "died": 1547,
+    "free": true,
+    "name": "Henry VIII",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-love-story-of-aliette-brunton": {
   "free": true,
   "people": [
@@ -18060,6 +18626,20 @@
     "name": "George George William Chrystal",
     "roles": [
      "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "the-memoirs-of-admiral-lord-beresford": {
+  "free": true,
+  "people": [
+   {
+    "died": 1919,
+    "free": true,
+    "name": "Beresford",
+    "roles": [
+     "author"
     ],
     "why": "Project Gutenberg's catalogue"
    }
@@ -19647,6 +20227,29 @@
    }
   ]
  },
+ "the-red-and-the-black": {
+  "free": true,
+  "people": [
+   {
+    "died": 1842,
+    "free": true,
+    "name": "Stendhal",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1950,
+    "free": true,
+    "name": "Horace Barnett Samuel",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-red-badge-of-courage": {
   "free": true,
   "people": [
@@ -19993,6 +20596,20 @@
    }
   ]
  },
+ "the-rise-of-the-mediaeval-church": {
+  "free": true,
+  "people": [
+   {
+    "died": 1942,
+    "free": true,
+    "name": "Alexander Clarence Flick",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-road-to-oz": {
   "free": true,
   "people": [
@@ -20005,6 +20622,57 @@
      "preface"
     ],
     "wikidata": "Q207544"
+   }
+  ]
+ },
+ "the-roman-assemblies-from-their-origin-to-the-end-of-the-republic": {
+  "free": true,
+  "people": [
+   {
+    "died": 1917,
+    "free": true,
+    "name": "George Willis Botsford",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "the-roman-festivals-of-the-period-of-the-republic": {
+  "free": true,
+  "people": [
+   {
+    "died": 1921,
+    "free": true,
+    "name": "W. Warde Fowler",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "the-romance-of-tristan-and-iseult": {
+  "free": true,
+  "people": [
+   {
+    "died": 1938,
+    "free": true,
+    "name": "Joseph Bédier",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1953,
+    "free": true,
+    "name": "Hilaire Belloc",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -21271,6 +21939,20 @@
    }
   ]
  },
+ "the-tragedy-of-puddnhead-wilson": {
+  "free": true,
+  "people": [
+   {
+    "died": 1910,
+    "free": true,
+    "name": "Mark Twain",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-tragical-history-of-doctor-faustus": {
   "free": true,
   "people": [
@@ -21558,6 +22240,29 @@
    }
   ]
  },
+ "the-vision-of-hell": {
+  "free": true,
+  "people": [
+   {
+    "died": 1321,
+    "free": true,
+    "name": "Dante Alighieri",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1844,
+    "free": true,
+    "name": "Henry Francis Cary",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-voyage-of-the-beagle": {
   "free": true,
   "people": [
@@ -21581,6 +22286,20 @@
      "cover painting"
     ],
     "wikidata": "Q322291"
+   }
+  ]
+ },
+ "the-voyage-out": {
+  "free": true,
+  "people": [
+   {
+    "died": 1941,
+    "free": true,
+    "name": "Virginia Woolf",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -22369,6 +23088,20 @@
    }
   ]
  },
+ "theodore-roosevelt": {
+  "free": true,
+  "people": [
+   {
+    "died": 1919,
+    "free": true,
+    "name": "Theodore Roosevelt",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "they-return-at-evening": {
   "free": true,
   "people": [
@@ -22901,6 +23634,29 @@
    }
   ]
  },
+ "treatises-on-friendship-and-old-age": {
+  "free": true,
+  "people": [
+   {
+    "died": -43,
+    "free": true,
+    "name": "Marcus Tullius Cicero",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1906,
+    "free": true,
+    "name": "Evelyn S. Shuckburgh",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "tremendous-trifles": {
   "free": true,
   "people": [
@@ -23184,6 +23940,20 @@
    }
   ]
  },
+ "two-years-before-the-mast-2": {
+  "free": true,
+  "people": [
+   {
+    "died": 1882,
+    "free": true,
+    "name": "Richard Henry Dana",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "typee": {
   "free": true,
   "people": [
@@ -23453,6 +24223,43 @@
    }
   ]
  },
+ "varney-the-vampyre": {
+  "free": true,
+  "people": [
+   {
+    "died": 1859,
+    "free": true,
+    "name": "Thomas Peckett Prest",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1884,
+    "free": true,
+    "name": "James Malcolm Rymer",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "vegetable-teratology": {
+  "free": true,
+  "people": [
+   {
+    "died": 1907,
+    "free": true,
+    "name": "Maxwell T. Masters",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "verses": {
   "free": true,
   "people": [
@@ -23460,6 +24267,20 @@
     "died": 1946,
     "free": true,
     "name": "Violet Jacob",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "victor-hugo-poems": {
+  "free": true,
+  "people": [
+   {
+    "died": 1885,
+    "free": true,
+    "name": "Victor Hugo",
     "roles": [
      "author"
     ],
