@@ -65,9 +65,11 @@ document.addEventListener("click", (event) => {
   swallow = null;
 }, true);
 
-// and holding brings up no menu about the link
+// and holding brings up no menu about a link, a button or a picture: here a held thing moves, and the browser's menu
+// (open in a new tab, and so on) covered it
+const NO_MENU = `a[href], button, summary, img, ${ALL}`;
 document.addEventListener("contextmenu", (event) => {
-  if (matchMedia("(pointer: coarse)").matches && event.target instanceof Element && event.target.closest(ALL)) event.preventDefault();
+  if (matchMedia("(pointer: coarse)").matches && event.target instanceof Element && event.target.closest(NO_MENU)) event.preventDefault();
 });
 
 // leaving the page and coming back to it finds nothing still held

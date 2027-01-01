@@ -168,7 +168,7 @@ a { color: inherit; }
 @media (prefers-reduced-motion: no-preference) {
   :where(main p, main li, main dd) > a:not([class], footer *) { transition: background-size .38s cubic-bezier(.4, 0, .2, 1), color .38s; }
 }
-:where(main p, main li, main dd) > a:not([class], footer *):is(:hover, :focus-visible) { background-size: 100% 100%; color: #141414; }
+:where(main p, main li, main dd) > a:not([class], footer *):is(:hover, :focus-visible, :active) { background-size: 100% 100%; color: #141414; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: 0; padding: 0; }
 [hidden] { display: none !important; }
@@ -616,7 +616,8 @@ html.is-signed-in [data-when="out"], html:not(.is-signed-in) [data-when="in"] { 
 .hero__content > * { pointer-events: auto; }
 .hero__title { max-width: 8ch; }
 .hero__title em { color: var(--violet); padding-right: .04em; }
-.hero__text { font-size: var(--font-size-paragraph); max-width: 24em; font-weight: 600; letter-spacing: -.01em; }
+/* (the heavier Literata is the small cut the buttons already use: no new font to fetch) */
+.hero__text { font-family: var(--font-book); font-style: italic; font-size: var(--font-size-paragraph); max-width: 24em; font-weight: 600; line-height: 1.45; }
 .hero__note {
   position: absolute; z-index: 2; right: 4%; top: 13%;
   max-width: 7em; text-align: center; rotate: 8deg;
@@ -791,13 +792,22 @@ html.is-signed-in [data-when="out"], html:not(.is-signed-in) [data-when="in"] { 
 @media (max-width: 991px) {
   .books { padding: 5em 0 3em; }
   .books__note { position: static; rotate: -4deg; max-width: none; }
-  .books > .slider-controls { display: none; }
+  .books > .slider-controls { position: relative; z-index: 3; padding: 1.5em 1.25em 0; }
   .books__slider { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 6.5em 0 5.5em; margin: -3.5em 0 -2.5em; cursor: auto; }
   .books__slider::-webkit-scrollbar, .favs__slider::-webkit-scrollbar { display: none; }
   .books__list, .favs__list { padding-left: 1.25em; }
   .slide { width: 16em; padding-right: 1em; scroll-snap-align: start; scroll-margin-left: 1.25em; }
   .slide:last-child { width: 17.25em; padding-right: 2.25em; }
-  .books__arrows-hint { display: none; }
+  .books__list .slide { width: min(13em, 49vw); }
+  .books__list .slide:last-child { width: calc(min(13em, 49vw) + 1.25em); }
+  .books__list .book-card { padding: .75em .75em 2em; }
+  /* a narrow card: its story rests lower, clear of the title */
+  .books__list .peek__bottom { bottom: -7.2em; }
+  .books__list .peek__hook { font-size: .95em; }
+  .books__slider { padding-bottom: 8em; margin-bottom: -4.5em; }
+  .books__list .book-card .tag { font-size: .85em; white-space: nowrap; }
+  /* (the story and its button come out of a held card, as they do from a pointed one) */
+  .books__list :is(.book-card__hook, .book-card__open) { display: none; }
 }
 /* a narrower window with a mouse: the shapes need their room above the cards, taken from the gap below the heading */
 @media (hover: hover) and (min-width: 600px) and (max-width: 991px) {
@@ -829,13 +839,13 @@ html.is-signed-in [data-when="out"], html:not(.is-signed-in) [data-when="in"] { 
   background: var(--card); border-radius: 1.5em;
   padding: 1.5em 1.75em 2.25em;
   display: grid; gap: .6em; align-content: start; min-height: 30em;
-  box-shadow: 0 .6em 2em -1em rgba(0, 0, 0, .35);
+  border: 2px solid #141414; box-shadow: 0 6px 0 #141414;
 }
-.step__number { text-align: center; color: var(--black); font-size: 2.25em; }
+.step__number { text-align: center; color: var(--black); font-size: 2.5em; }
 .step__visual { width: 85%; justify-self: center; }
 .step__visual svg { width: 100%; height: auto; }
-.step__title { font-family: var(--font-heading); font-weight: 900; font-size: 2.6em; letter-spacing: -.03em; line-height: .88; margin-top: auto; }
-.step__text { font-size: 1.25em; line-height: 1.25; }
+.step__title { font-family: var(--font-heading); font-weight: 900; font-size: 3em; letter-spacing: -.03em; line-height: .9; margin-top: auto; }
+.step__text { font-size: 1.45em; line-height: 1.25; }
 
 @media (max-width: 991px) {
   .flow { padding: 3.5em 1.25em 3.5em; }
@@ -904,7 +914,7 @@ html.is-signed-in [data-when="out"], html:not(.is-signed-in) [data-when="in"] { 
 .open-book__title {
   font-family: var(--font-heading); font-weight: 900; font-size: 7em; letter-spacing: -.035em; line-height: 1;
 }
-.open-book__mark { display: inline-block; background: var(--black); color: var(--white); padding: .05em .2em .12em; rotate: -2deg; line-height: 1; }
+.open-book__mark { white-space: nowrap; display: inline-block; background: var(--black); color: var(--white); padding: .05em .2em .12em; rotate: -2deg; line-height: 1; }
 .open-book__buttons { display: flex; gap: 1em; flex-wrap: wrap; justify-content: center; }
 /* On the page, under the buttons: placed off to the side it landed on the book's dark edge, where it could not be read */
 .open-book__aside { rotate: -4deg; margin-top: -.5em; }
@@ -914,7 +924,7 @@ html.is-signed-in [data-when="out"], html:not(.is-signed-in) [data-when="in"] { 
 @media (max-width: 991px) {
   .open-book { height: 260vh; }
   .open-book__book { --w: 16em; --d: 2.6em; }
-  .open-book__title { font-size: 3.5em; }
+  .open-book__title { font-size: min(3.5em, 12vw); }
   .open-book__note { right: 6%; top: 12%; }
   .open-book__aside { position: static; }
 }
@@ -929,7 +939,8 @@ html.is-signed-in [data-when="out"], html:not(.is-signed-in) [data-when="in"] { 
   position: relative; overflow: clip;
   display: grid; justify-items: center; text-align: center;
 }
-.genre__eyebrow { font-size: 2em; font-weight: 600; letter-spacing: -.02em; }
+.genre__eyebrow { white-space: nowrap; display: flex; align-items: center; gap: .6em; font-family: var(--font-book); font-style: italic; font-size: 2.4em; font-weight: 700; letter-spacing: -.01em; }
+.genre__eyebrow::before, .genre__eyebrow::after { content: "\2726" / ""; font-family: var(--font-heading); font-style: normal; font-size: .6em; }
 .genre__note { position: absolute; left: 7%; top: 5em; max-width: 7em; rotate: -10deg; color: var(--black); }
 .genre__wrap { position: relative; margin-top: 1.5em; }
 .genre__list { position: relative; z-index: 2; display: grid; justify-items: center; }
@@ -1004,7 +1015,7 @@ html.is-signed-in [data-when="out"], html:not(.is-signed-in) [data-when="in"] { 
   .genre__link { white-space: normal; text-align: center; text-wrap: balance; }
   .genre__default { font-size: min(2.75em, 11.5cqi); line-height: .95; }
   .genre__hover { font-size: min(3em, 12cqi); line-height: .95; }
-  .genre__eyebrow { font-size: 2.75em; }
+  .genre__eyebrow { font-size: 2.5em; }
   .genre__note { font-size: 1.5em; }
   .genre__item { padding: .2em 0; }
   .genre__item.is--active + .genre__item .genre__link { translate: 0 .5em; }
@@ -1067,7 +1078,7 @@ html.is-signed-in [data-when="out"], html:not(.is-signed-in) [data-when="in"] { 
 
 .faq { position: relative; padding: 9em 2em 8em; display: grid; justify-items: center; gap: 3em; overflow: clip; }
 .faq__shapes { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; z-index: -1; }
-.faq__title { text-align: center; }
+.faq__title { text-align: center; font-family: var(--font-book); font-style: italic; font-weight: 900; letter-spacing: -.025em; }
 .faq__list { width: min(100%, 52em); display: grid; gap: .75em; }
 .accordion { background: var(--soft-blue); border-radius: .9em; overflow: clip; }
 .faq .accordion { background: #d3f9fa; }
@@ -1081,7 +1092,7 @@ html.is-signed-in [data-when="out"], html:not(.is-signed-in) [data-when="in"] { 
 .accordion[open] .accordion__icon, .accordion.is--active .accordion__icon { rotate: 135deg; }
 .accordion__content { padding: 0 1.5em 1.5em; font-size: 1.25em; line-height: 1.4; max-width: 40em; }
 .faq__cta { display: flex; align-items: center; gap: 2em; }
-.faq__emblem { display: grid; place-items: center; width: 4.5em; height: 4.5em; border-radius: 50%; border: .2em solid var(--black); }
+.faq__emblem { display: grid; place-items: center; width: 5em; height: 5em; border-radius: 50%; border: .2em solid var(--black); background: var(--yellow); box-shadow: 0 5px 0 #141414; }
 .faq__emblem .icon { width: 2.4em; height: 2.4em; }
 
 @media (max-width: 991px) {
@@ -1694,6 +1705,8 @@ html:not(.js) :is([data-gift-toggle], [data-quote-share], [data-backup], [data-c
 .hero-xs__shapes { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
 .hero-xs__title, .hero-xs__text, .hero-xs__note { position: relative; }
 .hero-xs__title { font-size: var(--font-size-heading-l); max-width: 12ch; }
+/* the questions' own page is headed as the questions are on the home page */
+[data-barba-namespace="faq"] .hero-xs__title { font-family: var(--font-book); font-style: italic; letter-spacing: -.025em; }
 .hero-xs__text { font-size: var(--font-size-paragraph); max-width: 26em; font-weight: 600; }
 .hero-xs__note { position: absolute; right: 10%; top: calc(var(--header-height) + 5em); rotate: 8deg; max-width: 7em; }
 
@@ -2115,15 +2128,14 @@ html.is-signed-in .mine__account.is--out:has(> [data-when]) { justify-content: f
 
 @media (max-width: 991px) {
   .faqs { grid-template-columns: minmax(0, 1fr); gap: 2.5em; padding: 3em 1.25em 5em; }
-  .faqs__nav { top: calc(var(--header-height) + .5em); z-index: 2; margin: 0 -1.25em; padding: .75em 1.25em;
-    background: color-mix(in srgb, var(--white) 92%, transparent); backdrop-filter: blur(8px); }
+  /* the topics stay where they are, all of them in sight: pinned in one sliding row they were a white strip across a
+     small screen, with half the buttons cut off at its ends */
+  .faqs__nav { position: static; }
   .faqs__nav-title { display: none; }
-  .faqs__pills { display: flex; gap: .5em; overflow-x: auto; scrollbar-width: none; }
-  .faqs__pills::-webkit-scrollbar { display: none; }
-  .faqs__pills > li { flex: none; }
+  .faqs__pills { display: flex; flex-wrap: wrap; justify-content: center; gap: .9em .6em; }
   .faqs__pill { white-space: nowrap; }
   .faqs__pill.is--active { translate: 0; }
-  .faqs__group { padding-bottom: 3em; scroll-margin-top: 4.5em; }
+  .faqs__group { padding-bottom: 3em; scroll-margin-top: 5em; }
 }
 
 /* ---------- Genres page: a shelf of covers for every genre ---------- */
@@ -2153,6 +2165,7 @@ html.is-signed-in .mine__account.is--out:has(> [data-when]) { justify-content: f
 @media (max-width: 991px) {
   .shelf { padding: 2em 0 1.75em 1.25em; }
   .shelf__head { padding-right: 1.25em; }
+  .shelf__count { width: 100%; }
   .shelf__item { width: 9.5em; }
   .shelf__row { gap: 1em; padding-right: 1.25em; }
 }
@@ -2834,7 +2847,8 @@ html[data-kids="13"] main[data-age="16"] > .for-older {
 .picked__why { font-style: italic; }
 
 .start { padding: 2.5em 1.25em 5em; scroll-margin-top: 4em; }
-.start__stage { display: grid; gap: 1em; max-width: 56em; margin-inline: auto; justify-items: center; text-align: center; }
+/* (the column is told it may be narrower than its answers would like: left to itself it grew past a phone's edge) */
+.start__stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1em; max-width: 56em; margin-inline: auto; justify-items: center; text-align: center; }
 .start__step { font-size: .9em; font-weight: 600; opacity: .7; }
 .start__ask { font-size: clamp(1.5em, 5vw, 2.25em); font-weight: 800; line-height: 1.15; margin: 0 0 .5em; }
 .start__answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(13em, 1fr)); gap: .75em; width: 100%; max-width: 40em; }
@@ -3000,6 +3014,8 @@ body:has(main[data-no-header]) > :is(.header, .menu, .skip-link) { display: none
 /* ---------- Touch screens: what pointing does, holding does (scripts/hold.js) ---------- */
 
 @media (pointer: coarse) {
+  a[href], button, summary, img { -webkit-touch-callout: none; }
+  a[href], button, summary,
   .duo, .navpill, .book-card, .fav-card, .step, .shelf__book, .device, .book-hero__back, .line__open, .line__share, .picked__action, .gift__item, .spotlight__card {
     -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
   }
@@ -3068,13 +3084,11 @@ body:has(main[data-no-header]) > :is(.header, .menu, .skip-link) { display: none
   .step:nth-child(odd) .step__inner { rotate: -3deg; }
   .step:nth-child(even) .step__inner { rotate: 3deg; }
   .step:nth-child(3) .step__inner { rotate: -2deg; }
-  .step__inner { border: 2px solid #141414; box-shadow: 0 6px 0 #141414; }
   .step.is-held .step__inner { rotate: 0deg; scale: 1.04; }
   .flow__cards { padding-block: 2em 2.5em; gap: 1.25em; }
 
   /* the questions' last button, with something to say for itself */
   .faq__cta { flex-direction: column-reverse; gap: 1.25em; margin-top: .75em; }
-  .faq__emblem { width: 5em; height: 5em; background: var(--yellow); box-shadow: 0 5px 0 #141414; }
 }
 @media (max-width: 991px) and (prefers-reduced-motion: no-preference) {
   .step__inner { transition: rotate .45s var(--ease-bounce), scale .45s var(--ease-bounce); }
@@ -3082,7 +3096,9 @@ body:has(main[data-no-header]) > :is(.header, .menu, .skip-link) { display: none
   .spotlight__sticker.is--moon svg { animation: moon-rock 3.6s ease-in-out infinite alternate; }
   .spotlight__sticker.is--star svg { animation: star-turn 7s linear infinite; }
   .spotlight__sticker.is--seal svg { animation: seal-wobble 2.8s ease-in-out infinite alternate; }
-  .favs__badge svg, .faq__emblem .icon { animation: star-turn 14s linear infinite; }
+  .favs__badge svg { animation: star-turn 14s linear infinite; }
+}
+@media (prefers-reduced-motion: no-preference) {
   .faq__emblem .icon { animation: seal-wobble 1.8s ease-in-out infinite alternate; }
 }
 @keyframes moon-rock { from { rotate: -18deg; translate: 0 -.3em; } to { rotate: 16deg; translate: 0 .5em; } }

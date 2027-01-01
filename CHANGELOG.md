@@ -24,6 +24,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com), and the versi
 
 ### Changed
 
+- The laptop's "How it works" cards take the phone's outline and shadow; the phone's first shelf takes the laptop's small leaning covers and arrows.
+- The opening paragraph, "Choose from" and "Common questions" are set in the book serif.
+- Menu and Close play their tear before the menu moves.
 - The book of the month and the line of the day follow the reader's own date, without waiting for the site to be rebuilt.
   Each day's line comes from a different book than the day before.
 - The footer follows the feed in Feedly only.
@@ -82,6 +85,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com), and the versi
 
 ### Fixed
 
+- Holding a link, a button or a cover on a phone no longer brings up the browser's menu.
+- The FAQ topics are no longer a pinned, cut-off strip on phones.
+- The second and third questions of Find my next book fit a phone screen.
 - Buttons and cards no longer flicker when the pointer is at their edge.
 - A card of words no longer blurs and sharpens when pointed at: it keeps its tilt and only lifts.
 - The last page of All books says that more books are on the way.

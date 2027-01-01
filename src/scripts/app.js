@@ -162,8 +162,23 @@ import "./peek.js";
     menuTimer = setTimeout(() => { menu.hidden = true; }, reducedMotion() ? 0 : 600);
   }
 
-  menuToggle.addEventListener("click", openMenu);
-  menu.querySelector("[data-menu-close]").addEventListener("click", () => { closeMenu(); menuToggle.focus(); });
+  // Menu and Close tear along their perforation first, and only then does the menu move: opened at once, it covered
+  // the button before anything had been seen to happen
+  let tearing = null;
+  function tearThen(button, act) {
+    if (reducedMotion()) { act(); return; }
+    if (tearing) return;
+    clearTimeout(button.letGo); // (a finger lifting has its own timer for this, scripts/hold.js)
+    button.classList.add("is-held");
+    tearing = setTimeout(() => {
+      tearing = null;
+      act();
+      button.letGo = setTimeout(() => button.classList.remove("is-held"), 450);
+    }, 380);
+  }
+  menuToggle.addEventListener("click", () => tearThen(menuToggle, openMenu));
+  const menuClose = menu.querySelector("[data-menu-close]");
+  menuClose.addEventListener("click", () => tearThen(menuClose, () => { closeMenu(); menuToggle.focus(); }));
   menu.addEventListener("click", (event) => { if (event.target.closest("a, [data-signout]")) closeMenu(); });
   document.addEventListener("keydown", (event) => {
     if (menu.hidden) return;
@@ -775,6 +790,7 @@ import "./peek.js";
   // A phone's shelves scroll by themselves; their books lean as they go, the further from the middle the more
   function swayShelves(page) {
     if (desktop.matches) return undefined;
+    plainShelves(page, "smooth");
     page.querySelectorAll("[data-books-slider-viewport]").forEach((viewport) => whenNear(viewport, () => {
       const cards = [...viewport.querySelectorAll("[data-books-slider-item]")];
       let frame = 0;
@@ -810,12 +826,12 @@ import "./peek.js";
   }
 
   // With less motion the shelves simply scroll, and their arrows move them most of a screen at a time
-  function plainShelves(page) {
+  function plainShelves(page, behavior = "auto") {
     page.querySelectorAll("[data-books-slider]").forEach((section) => {
       const viewport = section.querySelector("[data-books-slider-viewport]");
       const buttons = [...section.querySelectorAll("[data-books-slider-controls] button")];
       buttons.forEach((button, i) => {
-        button.addEventListener("click", () => viewport.scrollBy({ left: (i ? 0.8 : -0.8) * viewport.clientWidth }));
+        button.addEventListener("click", () => { if (behavior === "auto" || !desktop.matches) viewport.scrollBy({ left: (i ? 0.8 : -0.8) * viewport.clientWidth, behavior }); });
       });
       const ends = () => {
         const most = viewport.scrollWidth - viewport.clientWidth;
