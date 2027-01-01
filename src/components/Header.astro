@@ -55,7 +55,7 @@ const nav = [["books", "All books", "books"], ["genres", "Genres", "genres"], ["
     </div>
     {ACCOUNTS && (
       <>
-        <div class="menu__me" data-when="out"><DuoButton href="login" text="Sign in" colour="orange" /><p class="menu__me-text">New here? <a href="signup">Create a free account</a></p></div>
+        <div class="menu__me" data-when="out"><DuoButton href="login" text="Sign in" colour="orange" /><p class="menu__new accent-note">New here?</p><DuoButton href="signup" text="Create a free account" /></div>
         <div class="menu__me" data-when="in"><a class="duo is--orange is--me" href="account" data-duo data-nav="account" data-when="in"><span class="duo__half duo__main"><span class="duo__text" data-account-me-name>Your account</span></span><span class="duo__half duo__side" aria-hidden="true"><span class="avatar is--chip" data-account-me-avatar><Icon name="user" class="avatar__mark" /></span></span></a><button type="button" class="menu__signout" data-signout><Icon name="logout" />Sign out</button></div>
       </>
     )}

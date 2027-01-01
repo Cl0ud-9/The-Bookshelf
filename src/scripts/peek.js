@@ -1,5 +1,5 @@
 // Point at a book on the home page’s first shelf (or tab to it) and pieces of its story pop out of the card: small shapes
-// for its genre above it, a line that makes you want it (src/lib/hooks.json) below, and a button straight to the first
+// for its genre above it, a line that makes you want it (src/lib/hooks.json, else its description) below, and a button straight to the first
 // page. They are made the first time a card is pointed at, or, on a touch screen, held (scripts/hold.js).
 import HOOKS from "../lib/hooks.json";
 
@@ -69,8 +69,14 @@ function build(card) {
     const made = element("a", name, bottom);
     Object.assign(made, { href, textContent: text, tabIndex: -1, draggable: false });
     made.setAttribute("aria-hidden", "true");
+    return made;
   };
-  if (HOOKS[slug]) shortcut("peek__hook", link.getAttribute("href"), HOOKS[slug]);
+  // every book has something said about it: its own line where one has been written, and its description otherwise
+  const line = HOOKS[slug] || card.querySelector(".book-card__hook")?.textContent;
+  if (line) {
+    const hook = shortcut("peek__hook", link.getAttribute("href"), "");
+    element("span", "peek__line", hook).textContent = line;
+  }
   shortcut("peek__read", `read?book=${slug}`, "Read now →");
 }
 

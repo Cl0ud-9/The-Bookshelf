@@ -148,8 +148,9 @@ import "./peek.js";
     menu.querySelector("a, button")?.focus();
     if (!reducedMotion()) {
       const links = menu.querySelectorAll(".menu__link");
-      gsap.fromTo(links, { yPercent: 60, rotate: 6 }, { yPercent: 0, rotate: 0, duration: 0.8, ease: ELASTIC, stagger: 0.05, delay: 0.15 });
-      gsap.fromTo(links, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power1.out", stagger: 0.05, delay: 0.15 });
+      // (timed so each word springs up as the circle reaches it)
+      gsap.fromTo(links, { yPercent: 60, rotate: 6 }, { yPercent: 0, rotate: 0, duration: 0.8, ease: ELASTIC, stagger: 0.035, delay: 0.1 });
+      gsap.fromTo(links, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power1.out", stagger: 0.035, delay: 0.1 });
     }
   }
 
@@ -164,17 +165,21 @@ import "./peek.js";
 
   // Menu and Close tear along their perforation first, and only then does the menu move: opened at once, it covered
   // the button before anything had been seen to happen
-  let tearing = null;
+  let tearing = false;
   function tearThen(button, act) {
     if (reducedMotion()) { act(); return; }
     if (tearing) return;
     clearTimeout(button.letGo); // (a finger lifting has its own timer for this, scripts/hold.js)
     button.classList.add("is-held");
-    tearing = setTimeout(() => {
-      tearing = null;
+    tearing = true;
+    // the menu moves the moment the button's own movement ends (at once, if a finger held it until it had). The clock
+    // is only for a movement that never reports its end
+    const torn = Promise.all(button.getAnimations({ subtree: true }).map((move) => move.finished.catch(() => {})));
+    Promise.race([torn, new Promise((done) => setTimeout(done, 500))]).then(() => {
+      tearing = false;
       act();
       button.letGo = setTimeout(() => button.classList.remove("is-held"), 450);
-    }, 380);
+    });
   }
   menuToggle.addEventListener("click", () => tearThen(menuToggle, openMenu));
   const menuClose = menu.querySelector("[data-menu-close]");
@@ -1532,10 +1537,10 @@ import "./peek.js";
     const from = desktop.matches ? "-12.5em" : "-9em";
     tl.fromTo(top, { y: from }, { y: "0em", ease: "none" }).fromTo(bottom, { y: from }, { y: "0em", ease: "none" }, "<");
     if (desktop.matches) { tl.fromTo(name, { yPercent: 35 }, { yPercent: 0, ease: "none" }, "<"); return; }
-    // a phone's footer is taller than its screen: the name is still below it when the slide is done, so it rises by its
-    // own arrival
-    gsap.fromTo(name, { yPercent: 90, rotate: -4 }, { yPercent: 0, rotate: 0, ease: "none",
-      scrollTrigger: { trigger: name.parentElement, start: () => `top+=${name.offsetTop} bottom`, end: () => `top+=${name.offsetTop + name.offsetHeight * 2} bottom`, scrub: 0.3, invalidateOnRefresh: true } });
+    // a phone has too little page left under the name to tie its rise to the scroll (one flick went past all of it), so
+    // there it springs up by itself as it comes into sight, each time
+    gsap.fromTo(name, { yPercent: 100, rotate: -5, autoAlpha: 0 }, { yPercent: 0, rotate: 0, autoAlpha: 1, duration: 1.4, ease: "elastic.out(1, .55)",
+      scrollTrigger: { trigger: name.parentElement, start: () => `top+=${name.offsetTop + name.offsetHeight / 2} bottom`, toggleActions: "play none none reset", invalidateOnRefresh: true } });
   }
 
   // Sections pop up a little as they arrive

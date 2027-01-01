@@ -441,9 +441,11 @@ body:has(main[data-page-theme="pale-yellow"], main > .hero-xs.is--pale-yellow) .
   overflow-y: auto; overscroll-behavior: contain;
   display: grid;
   clip-path: circle(0% at calc(100% - 3em) 2.5em);
-  transition: clip-path .6s var(--ease-smooth);
+  transition: clip-path .55s cubic-bezier(.35, .15, .35, 1);
 }
-.menu.is--active { clip-path: circle(150% at calc(100% - 3em) 2.5em); }
+/* an even sweep from the button, opening as it closes: the site's usual easing did nearly all of it in the first tenth
+   of a second, and the menu seemed to snap open. (142% of a circle is just past the far corner of any screen) */
+.menu.is--active { clip-path: circle(142% at calc(100% - 3em) 2.5em); }
 .menu__inner { display: flex; flex-direction: column; gap: 1.5em; min-height: 100%; padding: 0 1em 1.5em; }
 /* the same place as the header's Menu button: centred in the header's height, as far from the right */
 .menu__top { flex: none; height: var(--header-height); display: flex; align-items: center; justify-content: flex-end; }
@@ -458,10 +460,12 @@ body:has(main[data-page-theme="pale-yellow"], main > .hero-xs.is--pale-yellow) .
 .menu__me { display: grid; justify-items: start; gap: .6em; }
 .menu__me-text { font-size: 1.125em; font-weight: 600; }
 .menu__me-text a { font-weight: 800; }
+/* signed out: making an account has a button of its own under Sign in, with a word to go with it */
+.menu__new { font-size: 1.6em; line-height: 1; color: var(--violet); rotate: -3deg; margin-top: .35em; }
 .menu__signout { display: inline-flex; align-items: center; gap: .5em; padding: .4em 0; font-weight: 700; font-size: 1.125em; color: inherit; text-decoration: underline; text-underline-offset: .2em; }
 .menu__note { text-align: center; rotate: -4deg; }
 /* on a phone's height everything, down to "Create a free account", is on the screen at once */
-@media (max-height: 850px) {
+@media (max-height: 960px) {
   .menu__inner { gap: 1em; padding-bottom: 1.25em; }
   .menu__list { margin-top: 0; gap: .2em; }
   .menu__link { font-size: clamp(2em, 5.6vh, 3.25em); }
@@ -469,6 +473,7 @@ body:has(main[data-page-theme="pale-yellow"], main > .hero-xs.is--pale-yellow) .
   .menu__account .duo, .menu__me .duo { font-size: 1.05em; height: 3em; }
   .menu__account .duo__main { padding: 0 .85em; }
   .menu__me { gap: .5em; }
+  .menu__new { font-size: 1.4em; margin-top: .2em; }
 }
 @media (max-height: 700px) { .menu__note { display: none; } }
 /* a phone on its side: the links in two columns, and Sign in beside its line */
@@ -616,8 +621,7 @@ html.is-signed-in [data-when="out"], html:not(.is-signed-in) [data-when="in"] { 
 .hero__content > * { pointer-events: auto; }
 .hero__title { max-width: 8ch; }
 .hero__title em { color: var(--violet); padding-right: .04em; }
-/* (the heavier Literata is the small cut the buttons already use: no new font to fetch) */
-.hero__text { font-family: var(--font-book); font-style: italic; font-size: var(--font-size-paragraph); max-width: 24em; font-weight: 600; line-height: 1.45; }
+.hero__text { font-size: var(--font-size-paragraph); max-width: 24em; font-weight: 600; letter-spacing: -.01em; }
 .hero__note {
   position: absolute; z-index: 2; right: 4%; top: 13%;
   max-width: 7em; text-align: center; rotate: 8deg;
@@ -710,6 +714,7 @@ html.is-signed-in [data-when="out"], html:not(.is-signed-in) [data-when="in"] { 
   font-family: Literata, Georgia, serif; font-size: 1.05em; font-weight: 800; line-height: 1.3;
   color: #fff; background: color-mix(in srgb, var(--accent, #d6006f) 45%, #141414); border: 2.5px solid #141414; border-radius: 1.1em;
 }
+.peek__line { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 .peek__read {
   position: relative; display: grid; place-items: center; min-width: 9.5em; min-height: 2.9em; margin-top: -1.5em; padding: 0 1em;
   font-family: Literata, Georgia, serif; font-weight: 800; font-size: 1.05em; text-decoration: none;
@@ -1072,20 +1077,27 @@ html.is-signed-in [data-when="out"], html:not(.is-signed-in) [data-when="in"] { 
   .sticker.is--periwinkle { left: 2%; right: auto; top: 64%; }
   .sticker.is--cyan { left: auto; right: 3%; top: 75%; }
   .sticker.is--olive { bottom: 6%; }
+  /* each as large as its words allow, and no two alike */
+  .why { min-height: min(170vw, 48em); }
+  .sticker.is--magenta { font-size: min(3em, 9.6vw); }
+  .sticker.is--orange { font-size: min(2.3em, 7.2vw); }
+  .sticker.is--periwinkle { font-size: min(2.55em, 7.9vw); }
+  .sticker.is--cyan { font-size: min(2.8em, 8.8vw); }
+  .sticker.is--olive { font-size: min(2.15em, 6.7vw); }
 }
 
 /* ---------- Questions ---------- */
 
 .faq { position: relative; padding: 9em 2em 8em; display: grid; justify-items: center; gap: 3em; overflow: clip; }
 .faq__shapes { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; z-index: -1; }
-.faq__title { text-align: center; font-family: var(--font-book); font-style: italic; font-weight: 900; letter-spacing: -.025em; }
+.faq__title { text-align: center; }
 .faq__list { width: min(100%, 52em); display: grid; gap: .75em; }
 .accordion { background: var(--soft-blue); border-radius: .9em; overflow: clip; }
 .faq .accordion { background: #d3f9fa; }
 .accordion__summary {
   display: flex; align-items: center; justify-content: space-between; gap: 1em;
   padding: 1.35em 1.5em; cursor: pointer; list-style: none;
-  font-size: 1.375em; font-weight: 600; letter-spacing: -.01em;
+  font-family: var(--font-heading); font-size: 1.375em; font-weight: 700; letter-spacing: -.015em;
 }
 .accordion__summary::-webkit-details-marker { display: none; }
 .accordion__icon { width: 1.1em; height: 1.1em; transition: rotate .45s var(--ease-smooth); }
@@ -1191,7 +1203,8 @@ html:not(.js) :is([data-gift-toggle], [data-quote-share], [data-backup], [data-c
 /* ---------- Ribbons ---------- */
 
 /* (tall enough for the ends of the tilted ribbons, which dip further the wider the screen) */
-.ribbons { position: relative; height: calc(16em + 8vw); overflow: clip; margin: 0 0 2em; }
+/* (drawn into the padding of the sections either side, which left a band of white above and below) */
+.ribbons { position: relative; height: calc(16em + 8vw); overflow: clip; margin: -1em 0 -1.5em; }
 .ribbon {
   position: absolute; left: -10%; right: -10%;
   padding: 1em 0; overflow: hidden; white-space: nowrap;
@@ -1204,8 +1217,11 @@ html:not(.js) :is([data-gift-toggle], [data-quote-share], [data-backup], [data-c
 .ribbon__track span { padding-right: .4em; }
 
 @media (max-width: 991px) {
-  .ribbons { height: calc(7em + 8vw); }
+  .ribbons { height: calc(10em + 8vw); margin: -1.75em 0 -1.5em; }
   .ribbon { font-size: 1.5em; padding: .6em 0; }
+  /* a narrow screen sees only where the two cross: held further apart, both lines can be read */
+  .ribbon.is--magenta { translate: 0 calc(-50% - 1.75em); }
+  .ribbon.is--cyan { translate: 0 calc(-50% + 1.25em); }
 }
 
 /* ---------- Readers' favourites ---------- */
@@ -1318,9 +1334,15 @@ html:not(.js) :is([data-gift-toggle], [data-quote-share], [data-backup], [data-c
 .page > section:last-of-type { position: relative; z-index: 1; }
 
 .footer {
-  position: relative; margin-top: -4em;
+  position: relative; z-index: 0; margin-top: -4em;
   background: var(--violet); color: var(--white);
   padding-top: 4em; overflow: clip;
+}
+/* The page's rounded end, on every page that has a footer: drawn by the footer itself, over whatever of its own slides
+   up from below. (A last section with a ground of its own lies over this and has the same curve) */
+.footer::before {
+  content: ""; position: absolute; z-index: 4; inset: 0 0 auto; height: 4em;
+  background: var(--white); border-radius: 0 0 var(--radius) var(--radius);
 }
 .footer a:not(.duo) { color: inherit; text-decoration: none; }
 .footer .duo { text-decoration: none; }
@@ -1338,7 +1360,7 @@ html:not(.js) :is([data-gift-toggle], [data-quote-share], [data-backup], [data-c
 }
 .footer__col ul { display: grid; gap: .85em; }
 .footer__col a { font-size: 1.375em; font-weight: 500; background: linear-gradient(currentColor, currentColor) 0 100% / 0 .08em no-repeat; transition: background-size .45s var(--ease-smooth); padding-bottom: .1em; }
-.footer__col a:hover, .footer__col a:focus-visible { background-size: 100% .08em; }
+.footer__col a:hover, .footer__col a:focus-visible, .footer__col a.is-held { background-size: 100% .08em; }
 .footer__wordmark {
   position: relative; z-index: 1;
   font-family: var(--font-heading); font-weight: 900; font-size: 18vw; line-height: .8; letter-spacing: -.05em;
@@ -1365,19 +1387,23 @@ html:not(.js) :is([data-gift-toggle], [data-quote-share], [data-backup], [data-c
   background: none !important; color: var(--white);
 }
 .footer__top-link .icon { rotate: -90deg; transition: translate .4s var(--ease-smooth); }
-.footer__top-link:hover .icon { translate: 0 -.25em; }
+.footer__top-link:hover .icon, .footer__top-link.is-held .icon { translate: 0 -.25em; }
 
 @media (max-width: 991px) {
   .footer__inner { padding: 4.5em 1.25em 0; }
   .footer__top { grid-template-columns: 1fr; gap: 3em; }
   .footer__form-title { font-size: 2.75em; }
-  .footer__nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer__nav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25em 1.25em; }
+  /* the third list, alone on its row, runs the whole width, its links under the two columns above */
+  .footer__col:last-child { grid-column: 1 / -1; }
+  .footer__col:last-child ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85em 1.25em; align-items: start; }
 
   .footer__visual { right: 4%; bottom: 7em; width: 7em; }
-  .footer__wordmark { margin-top: .3em; }
-  .footer__bottom { grid-template-columns: 1fr; margin: 2em -1.25em 0; padding: 1.25em; gap: .6em; }
-  .footer__bottom p:nth-child(2) { text-align: left; }
-  .footer__top-link { justify-self: start; }
+  .footer__wordmark { margin-top: .45em; }
+  .footer__bottom { grid-template-columns: minmax(0, 1fr) auto; margin: 2em -1.25em 0; padding: 1.25em; gap: .6em 1em; }
+  .footer__bottom p:nth-child(2) { grid-column: 1 / -1; text-align: left; }
+  /* on the first line, beside the year: no line of its own */
+  .footer__top-link { grid-area: 1 / 2; justify-self: end; align-self: center; }
 }
 
 /* ---------- Icons in context ---------- */
@@ -1705,8 +1731,6 @@ html:not(.js) :is([data-gift-toggle], [data-quote-share], [data-backup], [data-c
 .hero-xs__shapes { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
 .hero-xs__title, .hero-xs__text, .hero-xs__note { position: relative; }
 .hero-xs__title { font-size: var(--font-size-heading-l); max-width: 12ch; }
-/* the questions' own page is headed as the questions are on the home page */
-[data-barba-namespace="faq"] .hero-xs__title { font-family: var(--font-book); font-style: italic; letter-spacing: -.025em; }
 .hero-xs__text { font-size: var(--font-size-paragraph); max-width: 26em; font-weight: 600; }
 .hero-xs__note { position: absolute; right: 10%; top: calc(var(--header-height) + 5em); rotate: 8deg; max-width: 7em; }
 
@@ -2107,11 +2131,11 @@ html.is-signed-in .mine__account.is--out:has(> [data-when]) { justify-content: f
   padding: 6em 2.5em 7em;
 }
 .faqs__nav { position: sticky; top: calc(var(--header-height) + 1.5em); align-self: start; display: grid; gap: 1em; }
-.faqs__nav-title { font-weight: 700; font-size: 1.0625em; }
+.faqs__nav-title { font-family: var(--font-heading); font-weight: 900; font-size: 1.35em; letter-spacing: -.02em; }
 .faqs__pills { display: grid; gap: .5em; justify-items: start; }
 .faqs__pill {
   display: inline-flex; align-items: center; gap: .5em; padding: .5em 1em; border-radius: 10em;
-  background: color-mix(in srgb, var(--tint) 45%, white); font-weight: 600; text-decoration: none;
+  background: color-mix(in srgb, var(--tint) 45%, white); font-family: var(--font-book); font-weight: 800; text-decoration: none;
   transition: background-color .3s, scale .4s var(--ease-bounce), translate .4s var(--ease-smooth);
 }
 .faqs__pill .icon { width: 1.05em; height: 1.05em; }
@@ -3092,13 +3116,13 @@ body:has(main[data-no-header]) > :is(.header, .menu, .skip-link) { display: none
 }
 @media (max-width: 991px) and (prefers-reduced-motion: no-preference) {
   .step__inner { transition: rotate .45s var(--ease-bounce), scale .45s var(--ease-bounce); }
-  /* nothing passes a mouse over the moon on a phone, so it moves by itself */
-  .spotlight__sticker.is--moon svg { animation: moon-rock 3.6s ease-in-out infinite alternate; }
-  .spotlight__sticker.is--star svg { animation: star-turn 7s linear infinite; }
-  .spotlight__sticker.is--seal svg { animation: seal-wobble 2.8s ease-in-out infinite alternate; }
   .favs__badge svg { animation: star-turn 14s linear infinite; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* the book of the month's moon, star and seal move by themselves (a mouse passing over still sends them further) */
+  .spotlight__sticker.is--moon svg { animation: moon-rock 3.6s ease-in-out infinite alternate; }
+  .spotlight__sticker.is--star svg { animation: star-turn 7s linear infinite; }
+  .spotlight__sticker.is--seal svg { animation: seal-wobble 2.8s ease-in-out infinite alternate; }
   .faq__emblem .icon { animation: seal-wobble 1.8s ease-in-out infinite alternate; }
 }
 @keyframes moon-rock { from { rotate: -18deg; translate: 0 -.3em; } to { rotate: 16deg; translate: 0 .5em; } }

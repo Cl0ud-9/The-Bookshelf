@@ -25,7 +25,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com), and the versi
 ### Changed
 
 - The laptop's "How it works" cards take the phone's outline and shadow; the phone's first shelf takes the laptop's small leaning covers and arrows.
-- The opening paragraph, "Choose from" and "Common questions" are set in the book serif.
+- "Choose from" is set in the book serif, and the common questions in the headings' typeface, and the FAQ's topic buttons in the
+  buttons' serif.
+- On phones the footer's lists are spread across its width, and "Back to top" is on the right, as on a wide screen.
+- On phones the two banners of words sit further apart, so the upper one can be read.
+- On phones the footer's name springs up where it can be seen, and its links answer a finger as they do a pointer.
+- The phone's menu sweeps open from its button, its words arriving with it, where it had snapped open.
+- The book of the month's moon, star and seal move at every width, and every page with a footer ends in the same
+  rounded curve above it.
+- On phones the "Why the Bookshelf?" labels are larger and of different sizes, and there is less white space
+  around the banners of words.
+- In the phone's menu, "Create a free account" is a button of its own, not a line of small text.
+- Every card that pops out on the home page now says something about its book: its description, where no line of
+  its own has been written.
 - Menu and Close play their tear before the menu moves.
 - The book of the month and the line of the day follow the reader's own date, without waiting for the site to be rebuilt.
   Each day's line comes from a different book than the day before.

@@ -4,7 +4,7 @@
 // the book stays out until something else is touched, so that what popped out of it can be pressed.
 
 // pressed to go somewhere or do something
-const BUTTONS = ".duo, .navpill, .book-hero__back, .book-hero__listen a, .device, .offline-row__keep, .line__open, .line__share, .picked__action, .toolbar__filters, .chip, .faqs__pill, .start__answer, .pager__link, .slider-arrow, .header__social, .daily__cover";
+const BUTTONS = ".duo, .navpill, .book-hero__back, .book-hero__listen a, .device, .offline-row__keep, .line__open, .line__share, .picked__action, .toolbar__filters, .chip, .faqs__pill, .start__answer, .pager__link, .slider-arrow, .header__social, .daily__cover, .footer__col a, .footer__top-link";
 // held to be looked at
 const THINGS = ".book-card, .fav-card, .step, .shelf__book, .book-about__facts > div, .guide__part, .lines .line, .datecard, .gift__item, .spotlight__card";
 const ALL = `${BUTTONS}, ${THINGS}`;
