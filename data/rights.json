@@ -261,6 +261,20 @@
    }
   ]
  },
+ "a-history-of-the-philippines": {
+  "free": true,
+  "people": [
+   {
+    "died": 1954,
+    "free": true,
+    "name": "David P. Barrows",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "a-hungarian-nabob": {
   "free": true,
   "people": [
@@ -555,6 +569,20 @@
     "name": "George Long",
     "roles": [
      "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "a-short-history-of-the-world": {
+  "free": true,
+  "people": [
+   {
+    "died": 1946,
+    "free": true,
+    "name": "H. G. Wells",
+    "roles": [
+     "author"
     ],
     "why": "Project Gutenberg's catalogue"
    }
@@ -1214,6 +1242,20 @@
    }
   ]
  },
+ "an-essay-on-criticism": {
+  "free": true,
+  "people": [
+   {
+    "died": 1744,
+    "free": true,
+    "name": "Alexander Pope",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "an-essay-on-the-principle-of-population": {
   "free": true,
   "people": [
@@ -1401,6 +1443,20 @@
     "died": 1881,
     "free": true,
     "name": "Lewis Henry Morgan",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "ancient-states-and-empires": {
+  "free": true,
+  "people": [
+   {
+    "died": 1894,
+    "free": true,
+    "name": "John Lord",
     "roles": [
      "author"
     ],
@@ -2325,6 +2381,29 @@
    }
   ]
  },
+ "beyond-the-pleasure-principle": {
+  "free": true,
+  "people": [
+   {
+    "died": 1939,
+    "free": true,
+    "name": "Sigmund Freud",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1959,
+    "free": true,
+    "name": "C. J. M. Hubback",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "bibliomania-in-the-middle-ages": {
   "free": true,
   "people": [
@@ -2924,6 +3003,20 @@
    }
   ]
  },
+ "christina-georgina-rossetti-poems": {
+  "free": true,
+  "people": [
+   {
+    "died": 1894,
+    "free": true,
+    "name": "Christina Georgina Rossetti",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "ciceros-tusculan-disputations": {
   "free": true,
   "people": [
@@ -3174,6 +3267,20 @@
      "notes"
     ],
     "why": "a volunteer, whose work is given to the public domain"
+   }
+  ]
+ },
+ "cornish-characters-and-strange-events": {
+  "free": true,
+  "people": [
+   {
+    "died": 1924,
+    "free": true,
+    "name": "Sabine Baring-Gould",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -4520,6 +4627,20 @@
    }
   ]
  },
+ "experiences-of-a-dug-out-1914-1918": {
+  "free": true,
+  "people": [
+   {
+    "died": 1928,
+    "free": true,
+    "name": "C. E. Callwell",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "expositions-of-holy-scripture-second-corinthians-galatians-and-philippians-chapters": {
   "free": true,
   "people": [
@@ -4751,6 +4872,29 @@
    }
   ]
  },
+ "fathers-and-sons": {
+  "free": true,
+  "people": [
+   {
+    "died": 1883,
+    "free": true,
+    "name": "Ivan Sergeevich Turgenev",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1942,
+    "free": true,
+    "name": "C. J. Hogarth",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "faust-part-1-translated-into-english-in-the-original-metres": {
   "free": true,
   "people": [
@@ -4914,6 +5058,20 @@
     "died": 1587,
     "free": true,
     "name": "John Foxe",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "france-and-england-in-north-america-part-iii": {
+  "free": true,
+  "people": [
+   {
+    "died": 1893,
+    "free": true,
+    "name": "Francis Parkman",
     "roles": [
      "author"
     ],
@@ -6115,6 +6273,38 @@
    }
   ]
  },
+ "history-of-the-philippine-islands": {
+  "free": true,
+  "people": [
+   {
+    "died": 1636,
+    "free": true,
+    "name": "Morga",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1911,
+    "free": true,
+    "name": "Emma Helen Blair",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1939,
+    "free": true,
+    "name": "James Alexander Robertson",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "holy-in-christ-thoughts-on-the-calling-of-gods-children-to-be-holy-as-he-is-holy": {
   "free": true,
   "people": [
@@ -6136,6 +6326,20 @@
     "died": 1911,
     "free": true,
     "name": "Alice Morse Earle",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "hopes-and-fears-for-art": {
+  "free": true,
+  "people": [
+   {
+    "died": 1896,
+    "free": true,
+    "name": "William Morris",
     "roles": [
      "author"
     ],
@@ -6457,6 +6661,20 @@
      "cover painting"
     ],
     "wikidata": "Q8019587"
+   }
+  ]
+ },
+ "in-the-forbidden-land": {
+  "free": true,
+  "people": [
+   {
+    "died": 1924,
+    "free": true,
+    "name": "Arnold Henry Savage Landor",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -7619,6 +7837,43 @@
    }
   ]
  },
+ "letters-of-anton-chekhov-to-his-family-and-friends": {
+  "free": true,
+  "people": [
+   {
+    "died": 1904,
+    "free": true,
+    "name": "Anton Pavlovich Chekhov",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1946,
+    "free": true,
+    "name": "Constance Garnett",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "letters-of-john-keats-to-his-family-and-friends": {
+  "free": true,
+  "people": [
+   {
+    "died": 1821,
+    "free": true,
+    "name": "John Keats",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "letters-to-his-son": {
   "free": true,
   "people": [
@@ -7745,6 +8000,20 @@
    }
   ]
  },
+ "lineage-life-and-labors-of-jose-rizal-philippine-patriot": {
+  "free": true,
+  "people": [
+   {
+    "died": 1949,
+    "free": true,
+    "name": "Austin Craig",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "linnet": {
   "free": true,
   "people": [
@@ -7803,6 +8072,34 @@
      "cover painting"
     ],
     "wikidata": "Q139452"
+   }
+  ]
+ },
+ "lombard-street": {
+  "free": true,
+  "people": [
+   {
+    "died": 1877,
+    "free": true,
+    "name": "Walter Bagehot",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "looking-backward-2000-to-1887": {
+  "free": true,
+  "people": [
+   {
+    "died": 1898,
+    "free": true,
+    "name": "Edward Bellamy",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -7902,6 +8199,20 @@
      "cover painting"
     ],
     "wikidata": "Q216406"
+   }
+  ]
+ },
+ "lucy-maud-montgomery-short-stories-1909-to-1922": {
+  "free": true,
+  "people": [
+   {
+    "died": 1942,
+    "free": true,
+    "name": "L. M. Montgomery",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -8248,6 +8559,29 @@
    }
   ]
  },
+ "maxims-and-reflections": {
+  "free": true,
+  "people": [
+   {
+    "died": 1832,
+    "free": true,
+    "name": "Goethe",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1928,
+    "free": true,
+    "name": "T. Bailey Saunders",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "mcguffeys-second-eclectic-reader": {
   "free": true,
   "people": [
@@ -8409,6 +8743,20 @@
    }
   ]
  },
+ "memoirs-of-louis-xiv-and-his-court-and-of-the-regency": {
+  "free": true,
+  "people": [
+   {
+    "died": 1755,
+    "free": true,
+    "name": "Saint-Simon",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "memoirs-of-my-life-and-writings": {
   "free": true,
   "people": [
@@ -8430,6 +8778,20 @@
     "died": 1834,
     "free": true,
     "name": "Bourrienne",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "memoirs-of-the-court-of-marie-antoinette-queen-of-france": {
+  "free": true,
+  "people": [
+   {
+    "died": 1822,
+    "free": true,
+    "name": "Mme. Campan",
     "roles": [
      "author"
     ],
@@ -8844,6 +9206,20 @@
      "cover painting"
     ],
     "wikidata": "Q171344"
+   }
+  ]
+ },
+ "monday": {
+  "free": true,
+  "people": [
+   {
+    "died": 1941,
+    "free": true,
+    "name": "Virginia Woolf",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -9337,6 +9713,29 @@
    }
   ]
  },
+ "newtons-principia": {
+  "free": true,
+  "people": [
+   {
+    "died": 1727,
+    "free": true,
+    "name": "Isaac Newton",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1734,
+    "free": true,
+    "name": "Andrew Motte",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "nicholas-nickleby": {
   "free": true,
   "people": [
@@ -9379,6 +9778,20 @@
     "name": "Florence Crewe-Jones",
     "roles": [
      "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "nonsense-books": {
+  "free": true,
+  "people": [
+   {
+    "died": 1888,
+    "free": true,
+    "name": "Edward Lear",
+    "roles": [
+     "author"
     ],
     "why": "Project Gutenberg's catalogue"
    }
@@ -9773,6 +10186,20 @@
    }
   ]
  },
+ "oh-you-tex": {
+  "free": true,
+  "people": [
+   {
+    "died": 1954,
+    "free": true,
+    "name": "William MacLeod Raine",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "oliver-twist": {
   "free": true,
   "people": [
@@ -9794,6 +10221,34 @@
      "cover painting"
     ],
     "wikidata": "Q2420197"
+   }
+  ]
+ },
+ "on-growth-and-form": {
+  "free": true,
+  "people": [
+   {
+    "died": 1948,
+    "free": true,
+    "name": "D'Arcy Wentworth Thompson",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "on-heroes-hero-worship-and-the-heroic-in-history": {
+  "free": true,
+  "people": [
+   {
+    "died": 1881,
+    "free": true,
+    "name": "Thomas Carlyle",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -10943,6 +11398,29 @@
    }
   ]
  },
+ "protagoras": {
+  "free": true,
+  "people": [
+   {
+    "died": -348,
+    "free": true,
+    "name": "Plato",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1893,
+    "free": true,
+    "name": "Benjamin Jowett",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "psychology-of-the-unconscious": {
   "free": true,
   "people": [
@@ -11651,6 +12129,20 @@
    }
   ]
  },
+ "scouting-for-boys": {
+  "free": true,
+  "people": [
+   {
+    "died": 1941,
+    "free": true,
+    "name": "Robert Stephenson Smyth Baden-Powell Baden-Powell of Gilwell",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "second-treatise-of-government": {
   "free": true,
   "people": [
@@ -12256,6 +12748,20 @@
     "died": 1912,
     "free": true,
     "name": "Aaron Bernstein",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "some-principles-of-maritime-strategy": {
+  "free": true,
+  "people": [
+   {
+    "died": 1922,
+    "free": true,
+    "name": "Julian Stafford Corbett",
     "roles": [
      "author"
     ],
@@ -13525,6 +14031,38 @@
    }
   ]
  },
+ "the-art-of-war-2": {
+  "free": true,
+  "people": [
+   {
+    "died": 1869,
+    "free": true,
+    "name": "Antoine Henri Jomini",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1909,
+    "free": true,
+    "name": "Wm. P. Craighill",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1902,
+    "free": true,
+    "name": "George H. Mendell",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-astral-plane-its-scenery-inhabitants-and-phenomena": {
   "free": true,
   "people": [
@@ -14005,6 +14543,29 @@
     "died": 1943,
     "free": true,
     "name": "R. Austin (Richard Austin) Freeman",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "the-book-of-ballads-eleventh-edition-1870": {
+  "free": true,
+  "people": [
+   {
+    "died": 1909,
+    "free": true,
+    "name": "Theodore Martin",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1865,
+    "free": true,
+    "name": "William Edmondstoune Aytoun",
     "roles": [
      "author"
     ],
@@ -15498,6 +16059,47 @@
    }
   ]
  },
+ "the-elder-eddas-of-saemund-sigfusson": {
+  "free": true,
+  "people": [
+   {
+    "died": 1133,
+    "free": true,
+    "name": "Sæmundur fróði",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1241,
+    "free": true,
+    "name": "Snorri Sturluson",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1886,
+    "free": true,
+    "name": "Joseph Andrew Blackwell",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1870,
+    "free": true,
+    "name": "Benjamin Thorpe",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-emperor-of-portugallia": {
   "free": true,
   "people": [
@@ -15723,6 +16325,20 @@
    }
   ]
  },
+ "the-every-day-book-and-table-book-v-2-of-3": {
+  "free": true,
+  "people": [
+   {
+    "died": 1842,
+    "free": true,
+    "name": "William Hone",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-every-day-book-and-table-book-v-3-of-3-everlasting-calerdar-of-popular-amusements-sports-pastimes-ceremonies-manners-customs-and-events-incident-to-each-of-the-three-hundred-and-sixty-five-days-in-past-and-present-times": {
   "free": true,
   "people": [
@@ -15730,6 +16346,20 @@
     "died": 1842,
     "free": true,
     "name": "William Hone",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "the-evolution-of-man": {
+  "free": true,
+  "people": [
+   {
+    "died": 1919,
+    "free": true,
+    "name": "Ernst Haeckel",
     "roles": [
      "author"
     ],
@@ -15802,6 +16432,20 @@
    }
   ]
  },
+ "the-expression-of-the-emotions-in-man-and-animals": {
+  "free": true,
+  "people": [
+   {
+    "died": 1882,
+    "free": true,
+    "name": "Charles Darwin",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-extraordinary-adventures-of-arsene-lupin-gentleman-burglar": {
   "free": true,
   "people": [
@@ -15847,6 +16491,20 @@
     "died": 1872,
     "free": true,
     "name": "Thomas Keightley",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "the-faith-of-our-fathers": {
+  "free": true,
+  "people": [
+   {
+    "died": 1921,
+    "free": true,
+    "name": "James Gibbons",
     "roles": [
      "author"
     ],
@@ -16207,6 +16865,20 @@
     "died": 1940,
     "free": true,
     "name": "Florence Scovel Shinn",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "the-game-of-rat-and-dragon": {
+  "free": true,
+  "people": [
+   {
+    "died": 1966,
+    "free": true,
+    "name": "Paul Myron Anthony Linebarger",
     "roles": [
      "author"
     ],
@@ -16713,6 +17385,29 @@
     "name": "Edward Westermarck",
     "roles": [
      "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "the-history-of-magic": {
+  "free": true,
+  "people": [
+   {
+    "died": 1875,
+    "free": true,
+    "name": "Éliphas Lévi",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1942,
+    "free": true,
+    "name": "Arthur Edward Waite",
+    "roles": [
+     "translator"
     ],
     "why": "Project Gutenberg's catalogue"
    }
@@ -17819,6 +18514,29 @@
    }
   ]
  },
+ "the-legends-of-king-arthur-and-his-knights": {
+  "free": true,
+  "people": [
+   {
+    "died": 1908,
+    "free": true,
+    "name": "James Knowles",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1471,
+    "free": true,
+    "name": "Thomas Malory",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-libation-bearers": {
   "free": true,
   "people": [
@@ -17926,6 +18644,20 @@
     "died": 1950,
     "free": true,
     "name": "Harold Ward",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "the-life-of-reason-the-phases-of-human-progress": {
+  "free": true,
+  "people": [
+   {
+    "died": 1952,
+    "free": true,
+    "name": "George Santayana",
     "roles": [
      "author"
     ],
@@ -18691,6 +19423,29 @@
    }
   ]
  },
+ "the-memorabilia": {
+  "free": true,
+  "people": [
+   {
+    "died": -355,
+    "free": true,
+    "name": "Xenophon",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1911,
+    "free": true,
+    "name": "Henry Graham Dakyns",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-merchant-of-venice": {
   "free": true,
   "people": [
@@ -18940,6 +19695,20 @@
    }
   ]
  },
+ "the-mysterious-stranger-and-other-stories": {
+  "free": true,
+  "people": [
+   {
+    "died": 1910,
+    "free": true,
+    "name": "Mark Twain",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
  "the-mystery-of-angelina-frood": {
   "free": true,
   "people": [
@@ -19105,6 +19874,29 @@
      "cover painting"
     ],
     "wikidata": "Q1846089"
+   }
+  ]
+ },
+ "the-new-life-la-vita-nuova": {
+  "free": true,
+  "people": [
+   {
+    "died": 1321,
+    "free": true,
+    "name": "Dante Alighieri",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1882,
+    "free": true,
+    "name": "Dante Gabriel Rossetti",
+    "roles": [
+     "translator"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -19360,6 +20152,20 @@
      "cover painting"
     ],
     "wikidata": "Q328369"
+   }
+  ]
+ },
+ "the-outline-of-history": {
+  "free": true,
+  "people": [
+   {
+    "died": 1946,
+    "free": true,
+    "name": "H. G. Wells",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -20206,6 +21012,20 @@
     "died": 1744,
     "free": true,
     "name": "Alexander Pope",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "the-raven": {
+  "free": true,
+  "people": [
+   {
+    "died": 1849,
+    "free": true,
+    "name": "Edgar Allan Poe",
     "roles": [
      "author"
     ],
@@ -21580,6 +22400,20 @@
      "cover painting"
     ],
     "wikidata": "Q460198"
+   }
+  ]
+ },
+ "the-survey-of-london": {
+  "free": true,
+  "people": [
+   {
+    "died": 1605,
+    "free": true,
+    "name": "John Stow",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
    }
   ]
  },
@@ -23171,6 +24005,29 @@
     "name": "C. Charles Webster Leadbeater",
     "roles": [
      "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "thoughts-of-marcus-aurelius": {
+  "free": true,
+  "people": [
+   {
+    "died": 180,
+    "free": true,
+    "name": "Marcus Aurelius",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   },
+   {
+    "died": 1879,
+    "free": true,
+    "name": "George Long",
+    "roles": [
+     "translator"
     ],
     "why": "Project Gutenberg's catalogue"
    }
@@ -24801,6 +25658,20 @@
     "died": 1879,
     "free": true,
     "name": "Jacob Abbott",
+    "roles": [
+     "author"
+    ],
+    "why": "Project Gutenberg's catalogue"
+   }
+  ]
+ },
+ "winesburg-ohio": {
+  "free": true,
+  "people": [
+   {
+    "died": 1941,
+    "free": true,
+    "name": "Sherwood Anderson",
     "roles": [
      "author"
     ],
